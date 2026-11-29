@@ -1,8 +1,8 @@
 {
- "key": "2026-11-29-today",
- "mode": "today",
- "date": "2026-11-29",
- "generated": "2026-11-29T09:40-05:00",
+ "key": "2026-11-30-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-11-30",
+ "generated": "2026-11-29T17:47-05:00",
  "groups": [
   {
    "type": "rain",
@@ -10,15 +10,42 @@
    "label": "Rain",
    "states": [
     {
-     "state": "GA",
-     "name": "Georgia",
+     "state": "FL",
+     "name": "Florida",
      "districts": [
       {
-       "name": "Atlanta",
+       "name": "St Augustine & Volusia",
+       "index": 3,
+       "start": 6,
+       "stores": 3,
+       "of": 4
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Chester County",
        "index": 0,
-       "start": 11,
-       "stores": 6,
-       "of": 6
+       "start": 6,
+       "stores": 2,
+       "of": 3
+      },
+      {
+       "name": "Norristown",
+       "index": 1,
+       "start": 6,
+       "stores": 4,
+       "of": 4
+      },
+      {
+       "name": "Scranton",
+       "index": 2,
+       "start": 6,
+       "stores": 2,
+       "of": 2
       }
      ]
     }
