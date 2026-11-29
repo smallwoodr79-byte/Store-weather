@@ -216,7 +216,7 @@ async function load(force){
 document.getElementById("refresh").onclick=()=>load(true);
 const getJ=u=>fetch(u+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.json());
 function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function alertsURL(){const h=location.hostname;if(h.endsWith(".github.io")){const o=h.split(".")[0],r=location.pathname.split("/").filter(Boolean)[0];if(r)return`https://raw.githubusercontent.com/${o}/${r}/main/alerts.json`}return"alerts.json"}
+function alertsURL(){const h=location.hostname;if(h==="localhost"||h==="127.0.0.1"||location.protocol==="file:")return"alerts.json";return"https://raw.githubusercontent.com/smallwoodr79-byte/Store-weather/main/alerts.json"}
 function renderAlerts(){
  const el=document.getElementById("alerts"),today=todayISO();
  const checked=ALERTS&&ALERTS.generated?new Date(ALERTS.generated).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"}):null;
