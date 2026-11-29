@@ -88,6 +88,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mute)}footer a{color:var(--acc
 .topic{display:flex;gap:8px;align-items:center;margin-top:6px}.topic code{background:var(--pinkbg);padding:6px 8px;border-radius:8px;font-size:13px;word-break:break-all;flex:1}
 a.btn{text-decoration:none;display:inline-block}
 header{flex-wrap:wrap}header h1{white-space:nowrap}
+.okbox{border-color:var(--good);background:var(--goodbg)}
 </style>
 </head>
 <body>
@@ -215,14 +216,21 @@ async function load(force){
 document.getElementById("refresh").onclick=()=>load(true);
 const getJ=u=>fetch(u+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.json());
 function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function alertsURL(){const h=location.hostname;if(h.endsWith(".github.io")){const o=h.split(".")[0],r=location.pathname.split("/").filter(Boolean)[0];if(r)return`https://raw.githubusercontent.com/${o}/${r}/main/alerts.json`}return"alerts.json"}
 function renderAlerts(){
- const el=document.getElementById("alerts");
- if(!ALERTS||!ALERTS.groups||!ALERTS.groups.length||ALERTS.date<todayISO()){el.innerHTML=location.hash==="#alerts"?`<div class="card alertbox"><b>✅ No rain or snow expected during business hours.</b></div>`:"";return}
- const word=ALERTS.date===todayISO()?"Today":"Tomorrow";
- el.innerHTML=`<div class="card alertbox"><div class="ah">⚠️ ${word} · ${dayName(ALERTS.date,1)} ${md(ALERTS.date)} · 6 AM–9 PM</div>`+
+ const el=document.getElementById("alerts"),today=todayISO();
+ const checked=ALERTS&&ALERTS.generated?new Date(ALERTS.generated).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"}):null;
+ const current=ALERTS&&ALERTS.date&&ALERTS.date>=today;
+ if(!current||!ALERTS.groups||!ALERTS.groups.length){
+  if(location.hash!=="#alerts"){el.innerHTML="";return}
+  el.innerHTML=current?`<div class="card alertbox okbox"><b>✅ All clear = no rain or snow expected at any store, 6 AM–9 PM ${ALERTS.date===today?"today":"tomorrow"}.</b><div class="sub">Last check: ${checked}</div></div>`
+   :`<div class="card alertbox okbox"><b>No current weather alert.</b><div class="sub">${checked?"Last check: "+checked+". ":""}Checks run at 5 AM (today) and 5 PM (tomorrow).</div></div>`;
+  return}
+ const word=ALERTS.date===today?"Today":"Tomorrow";
+ el.innerHTML=`<div class="card alertbox"><div class="ah">⚠️ Weather alert · ${word} · ${dayName(ALERTS.date,1)} ${md(ALERTS.date)} · 6 AM–9 PM</div>`+
   ALERTS.groups.map(g=>`<div class="ag"><div class="at">${g.icon} ${g.label} expected in:</div>`+
-   g.states.map(s=>`<div class="as"><span class="an">${s.name}</span>`+s.districts.map(d=>`<button class="ad" data-s="${s.state}" data-d="${d.index}">${d.name} <small>~${hfmt(d.start)} · ${d.stores}/${d.of}</small></button>`).join("")+`</div>`).join("")+`</div>`).join("")+
-  `<div class="sub" style="margin-top:6px">Tap a district to see its stores.</div></div>`;
+   g.states.map(s=>`<div class="as"><span class="an">${s.name}</span>`+s.districts.map(d=>`<button class="ad" data-s="${s.state}" data-d="${d.index}">${d.name} <small>~${hfmt(d.start)} · ${d.stores}/${d.of} stores</small></button>`).join("")+`</div>`).join("")+`</div>`).join("")+
+  `<div class="sub" style="margin-top:6px">Only the districts listed are affected. Tap one to see its stores. · Checked ${checked}</div></div>`;
  el.querySelectorAll(".ad").forEach(b=>b.onclick=()=>{st={state:b.dataset.s,dist:+b.dataset.d,store:0};save();navRender();load();
   setTimeout(()=>document.getElementById("app").scrollIntoView({behavior:"smooth"}),50)});
 }
@@ -242,9 +250,9 @@ function subDialog(){
 document.getElementById("sub").onclick=subDialog;
 (async()=>{
  try{[REGIONS,CFG]=await Promise.all([getJ("stores.json"),getJ("config.json")])}catch(e){document.getElementById("msg").style.display="block";document.getElementById("msg").textContent="Couldn't load the store list. Refresh the page.";return}
- try{ALERTS=await getJ("alerts.json")}catch(e){}
+ try{ALERTS=await getJ(alertsURL())}catch(e){}
  restoreSel();navRender();renderAlerts();load();setInterval(()=>load(true),30*60*1000);
- setInterval(async()=>{try{ALERTS=await getJ("alerts.json");renderAlerts()}catch(e){}},30*60*1000);
+ setInterval(async()=>{try{ALERTS=await getJ(alertsURL());renderAlerts()}catch(e){}},30*60*1000);
  if(location.hash==="#alerts")document.getElementById("alerts").scrollIntoView();
 })();
 </script>
