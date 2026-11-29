@@ -1,1 +1,29 @@
-{"key": null, "date": null, "groups": []}
+{
+ "key": "2026-11-29-today",
+ "mode": "today",
+ "date": "2026-11-29",
+ "generated": "2026-11-29T09:40-05:00",
+ "groups": [
+  {
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
+   "states": [
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "start": 11,
+       "stores": 6,
+       "of": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "failed": []
+}
