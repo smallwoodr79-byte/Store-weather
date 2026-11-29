@@ -1,0 +1,7 @@
+{
+ "topic": "storewx-all-1c45ba7e59",
+ "ntfy_server": "https://ntfy.sh",
+ "business_start": 6,
+ "business_end": 21,
+ "threshold": 50
+}

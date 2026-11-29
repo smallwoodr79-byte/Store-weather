@@ -1,0 +1,382 @@
+{
+ "FL": {
+  "name": "Florida",
+  "districts": [
+   [
+    "Jacksonville North & Beaches",
+    [
+     [
+      "Fernandina Beach",
+      "474339 E State Rd 200",
+      "Fernandina Beach",
+      30.6182,
+      -81.5146
+     ],
+     [
+      "Dunn Ave",
+      "1555 Dunn Ave",
+      "Jacksonville",
+      30.4305,
+      -81.6718
+     ],
+     [
+      "Atlantic Beach",
+      "835 Atlantic Blvd",
+      "Atlantic Beach",
+      30.3249,
+      -81.4103
+     ],
+     [
+      "Atlantic Blvd East",
+      "11991 Atlantic Blvd",
+      "Jacksonville",
+      30.3208,
+      -81.4902
+     ],
+     [
+      "Atlantic Blvd West",
+      "8714 Atlantic Blvd",
+      "Jacksonville",
+      30.3136,
+      -81.5656
+     ],
+     [
+      "Beach Blvd",
+      "5500 Beach Blvd",
+      "Jacksonville",
+      30.2941,
+      -81.6083
+     ]
+    ]
+   ],
+   [
+    "Jacksonville South & St Johns",
+    [
+     [
+      "Baymeadows",
+      "9491 Baymeadows Rd",
+      "Jacksonville",
+      30.222,
+      -81.5613
+     ],
+     [
+      "San Jose Blvd",
+      "9826 San Jose Blvd",
+      "Jacksonville",
+      30.1994,
+      -81.6204
+     ],
+     [
+      "St Johns – Harper Ln",
+      "381 Harper Ln",
+      "St Johns",
+      30.1035,
+      -81.541
+     ],
+     [
+      "St Johns – Little Cypress",
+      "63 Little Cypress Dr",
+      "St Johns",
+      30.1038,
+      -81.4816
+     ],
+     [
+      "Town Center",
+      "5064 Weebers Crossing Dr",
+      "Jacksonville",
+      30.2535,
+      -81.5377
+     ]
+    ]
+   ],
+   [
+    "Clay County & Westside",
+    [
+     [
+      "Blanding Westside",
+      "7780 Blanding Blvd",
+      "Jacksonville",
+      30.206,
+      -81.7402
+     ],
+     [
+      "Fleming Island",
+      "1725 Eagle Harbor Pkwy",
+      "Fleming Island",
+      30.1028,
+      -81.7047
+     ],
+     [
+      "Green Cove Springs",
+      "1756 Verdad St",
+      "Green Cove Springs",
+      30.0243,
+      -81.7059
+     ],
+     [
+      "Middleburg",
+      "3454 Royal Pines Dr",
+      "Middleburg",
+      30.1589,
+      -81.8358
+     ],
+     [
+      "Orange Park",
+      "580 Blanding Blvd",
+      "Orange Park",
+      30.1522,
+      -81.751
+     ]
+    ]
+   ],
+   [
+    "St Augustine & Volusia",
+    [
+     [
+      "DeLand",
+      "1810 S Woodland Blvd",
+      "DeLand",
+      28.9965,
+      -81.3032
+     ],
+     [
+      "Orange City",
+      "1310 S Volusia Ave",
+      "Orange City",
+      28.9337,
+      -81.2985
+     ],
+     [
+      "Palm Coast",
+      "6030 Old Kings Rd",
+      "Palm Coast",
+      29.4773,
+      -81.1809
+     ],
+     [
+      "St Augustine",
+      "520 S Ponce De Leon Blvd",
+      "St Augustine",
+      29.8832,
+      -81.3253
+     ]
+    ]
+   ],
+   [
+    "South Florida",
+    [
+     [
+      "Fort Lauderdale",
+      "1075 W Sunrise Blvd",
+      "Fort Lauderdale",
+      26.1367,
+      -80.1571
+     ],
+     [
+      "Homestead",
+      "33513 S Dixie Hwy",
+      "Homestead",
+      25.4562,
+      -80.4748
+     ],
+     [
+      "North Lauderdale",
+      "1250 S State Rd 7",
+      "North Lauderdale",
+      26.2122,
+      -80.2036
+     ]
+    ]
+   ]
+  ]
+ },
+ "GA": {
+  "name": "Georgia",
+  "districts": [
+   [
+    "Atlanta",
+    [
+     [
+      "Buford",
+      "4227 Buford Dr",
+      "Buford",
+      34.0933,
+      -84.007
+     ],
+     [
+      "Cartersville",
+      "1330 Joe Frank Harris Pkwy SE",
+      "Cartersville",
+      34.2069,
+      -84.8163
+     ],
+     [
+      "Douglasville",
+      "2777 Chapel Hill Rd",
+      "Douglasville",
+      33.7307,
+      -84.7379
+     ],
+     [
+      "Druid Hills",
+      "2024 N Druid Hills Rd NE",
+      "Atlanta",
+      33.8338,
+      -84.3392
+     ],
+     [
+      "LaFayette",
+      "2142 N Main St",
+      "LaFayette",
+      34.7403,
+      -85.2724
+     ],
+     [
+      "Summerville",
+      "10805 Commerce St",
+      "Summerville",
+      34.4902,
+      -85.3417
+     ]
+    ]
+   ],
+   [
+    "Savannah",
+    [
+     [
+      "Abercorn",
+      "11303 Abercorn St",
+      "Savannah",
+      31.9803,
+      -81.1465
+     ],
+     [
+      "Berwick",
+      "5909 Ogeechee Rd",
+      "Savannah",
+      31.9977,
+      -81.2525
+     ],
+     [
+      "Ogeechee",
+      "5702 Ogeechee Rd",
+      "Savannah",
+      32.0285,
+      -81.2227
+     ],
+     [
+      "Pooler",
+      "420 Pooler Pkwy",
+      "Pooler",
+      32.137,
+      -81.2545
+     ],
+     [
+      "Richmond Hill 1",
+      "1792 US-17",
+      "Richmond Hill",
+      31.957,
+      -81.3074
+     ],
+     [
+      "Richmond Hill 2",
+      "8990 Ford Ave",
+      "Richmond Hill",
+      31.9566,
+      -81.3245
+     ],
+     [
+      "Windsor Forest",
+      "10509 Abercorn Ext",
+      "Savannah",
+      31.9856,
+      -81.1327
+     ]
+    ]
+   ]
+  ]
+ },
+ "PA": {
+  "name": "Pennsylvania",
+  "districts": [
+   [
+    "Chester County",
+    [
+     [
+      "Coatesville",
+      "821 Lincoln Hwy E",
+      "Coatesville",
+      39.9863,
+      -75.8075
+     ],
+     [
+      "Exton",
+      "850 N Pottstown Pike",
+      "Exton",
+      40.0555,
+      -75.6516
+     ],
+     [
+      "Pottstown",
+      "150 Shoemaker Rd",
+      "Pottstown",
+      40.252,
+      -75.659
+     ]
+    ]
+   ],
+   [
+    "Norristown",
+    [
+     [
+      "King of Prussia",
+      "175 N Henderson Rd",
+      "King of Prussia",
+      40.0963,
+      -75.3656
+     ],
+     [
+      "Montgomeryville",
+      "739 Bethlehem Pike",
+      "Montgomeryville",
+      40.246,
+      -75.2428
+     ],
+     [
+      "Norristown",
+      "444 Egypt Rd",
+      "Norristown",
+      40.1307,
+      -75.4008
+     ],
+     [
+      "Warminster",
+      "440 Street Rd",
+      "Warminster",
+      40.2026,
+      -75.0933
+     ]
+    ]
+   ],
+   [
+    "Scranton",
+    [
+     [
+      "Dickson City",
+      "901 Commerce Blvd",
+      "Dickson City",
+      41.4632,
+      -75.6419
+     ],
+     [
+      "Taylor",
+      "664 N Main St",
+      "Taylor",
+      41.3937,
+      -75.69
+     ]
+    ]
+   ]
+  ]
+ }
+}

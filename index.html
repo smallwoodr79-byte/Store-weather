@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e6007e">
+<title>Store Weather – East Coast</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%85%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fb;--card:#fff;--ink:#1f1530;--mute:#6f6480;--line:#f0dfe9;--acc:#e6007e;
+--good:#1a8f5a;--goodbg:#e2f6ec;--great:#0b6fd6;--greatbg:#e1efff;--bad:#c4382b;--badbg:#fde6e3;--warn:#a8650a;--warnbg:#fff1d9}
+@media (prefers-color-scheme:dark){:root{--bg:#160f1d;--card:#221a2b;--ink:#f6eefa;--mute:#b5a8c2;--line:#3a2e45;--acc:#ff5fae;
+--goodbg:#103526;--greatbg:#102a47;--badbg:#45191a;--warnbg:#3e2c0f;--good:#4fd193;--great:#6fb2ff;--bad:#ff8577;--warn:#f2b24f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.4}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.6}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:22px 0 8px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip small{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--mute);font-size:11px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on small{color:#ffd3ea}
+.now{display:flex;gap:16px;align-items:center}
+.big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.icon{font-size:44px}
+.cond{font-weight:700;font-size:17px;margin-top:6px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px;margin-top:10px}
+.stats b{color:var(--ink);font-weight:600}
+.addr{font-size:12px;color:var(--mute);margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.addr a{color:var(--acc);font-weight:600;text-decoration:none}
+.hours{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
+.hr{flex:0 0 52px;text-align:center;padding:8px 2px}
+.hr .t{font-size:11px;color:var(--mute)}.hr .e{font-size:20px;margin:3px 0}.hr .T{font-weight:700}
+.hr .p{font-size:11px;color:var(--great);font-weight:600;min-height:14px}
+.days .row{display:grid;grid-template-columns:64px 30px 1fr auto;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line)}
+.days .row:first-child{border-top:0}
+.dname{font-weight:700}.dname small{display:block;color:var(--mute);font-weight:500;font-size:11px}
+.e2{font-size:22px;text-align:center}
+.dmid{font-size:12px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--great);border-radius:3px}
+.dright{text-align:right}
+.temps{font-weight:700;white-space:nowrap}.temps span{color:var(--mute);font-weight:500}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:4px;white-space:nowrap}
+.great{background:var(--greatbg);color:var(--great)}.good{background:var(--goodbg);color:var(--good)}
+.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}
+.grid{width:100%;border-collapse:collapse;font-size:12px}
+.grid th,.grid td{padding:7px 3px;text-align:center}
+.grid th{color:var(--mute);font-weight:600}
+.grid td:first-child,.grid th:first-child{text-align:left;font-weight:600;white-space:nowrap}
+.grid tr{border-top:1px solid var(--line)}
+.cell{border-radius:8px;padding:5px 2px;font-weight:700}
+.scroll{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12px;color:var(--mute);align-items:center}
+.outlook{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.od{text-align:center;padding:10px 2px;border-radius:12px}
+.od .n{font-size:12px;font-weight:700}.od .e{font-size:22px;margin:4px 0}.od .l{font-size:10.5px;font-weight:700}
+footer{margin-top:24px;font-size:12px;color:var(--mute)}footer a{color:var(--acc)}
+.msg{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-weight:600;display:none}
+.loading{color:var(--mute);padding:40px 0;text-align:center}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:12px 0 6px}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.state{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:700 15px Inter,sans-serif;cursor:pointer}
+.state small{display:block;font-weight:500;color:var(--mute);font-size:11px}
+.state.on{background:var(--acc);border-color:var(--acc);color:#fff}.state.on small{color:#ffd3ea}
+.dists{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dist{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.dist small{font-weight:500;opacity:.75}
+.dist.on{background:var(--pinkbg);}
+:root{--pinkbg:#ffe3f1}@media (prefers-color-scheme:dark){:root{--pinkbg:#3d1530}}
+.rt{color:var(--bad);font-weight:600;margin-top:2px}
+.od .rtile{font-size:10px;font-weight:700;color:var(--bad);margin-top:2px}
+.alertbox{border-color:var(--bad);background:var(--badbg);margin-bottom:6px}
+.ah{font-weight:800;margin-bottom:6px}.ag{margin-top:8px}.at{font-weight:700;color:var(--bad);margin-bottom:4px}
+.as{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.an{font-weight:700;font-size:13px;margin-right:2px}
+.ad{border:1px solid var(--bad);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
+.ad small{color:var(--mute);font-weight:500}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%}
+.steps{padding-left:20px;margin:0;font-size:14px}.steps li{margin:8px 0}.steps a{color:var(--acc);font-weight:600}
+.topic{display:flex;gap:8px;align-items:center;margin-top:6px}.topic code{background:var(--pinkbg);padding:6px 8px;border-radius:8px;font-size:13px;word-break:break-all;flex:1}
+a.btn{text-decoration:none;display:inline-block}
+header{flex-wrap:wrap}header h1{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>⛅ Store <span style="color:var(--acc)">Weather</span></h1><div class="sub" id="upd">East Coast · 45 stores</div></div>
+    <div style="display:flex;gap:6px"><button class="btn" id="sub">🔔 Subscribe</button><button class="btn" id="refresh">↻ Refresh</button></div>
+  </header>
+  <div class="msg" id="msg"></div>
+  <div id="alerts"></div>
+  <div class="nav-label">State</div><div class="states" id="states"></div>
+  <div class="nav-label">District</div><div class="dists" id="dists"></div>
+  <div id="app"><div class="loading">Loading forecasts from the National Weather Service…</div></div>
+  <footer>Forecast data: <a href="https://www.weather.gov" target="_blank" rel="noopener">National Weather Service</a>, loaded live for the district you're viewing, and every 30 minutes while the page stays open. Rain chance = highest chance that day or night. Rain/snow start = first hour with a 50%+ chance of precipitation, updated every load. “Rebound” = first dry day after a rain day at that store.</footer>
+</div>
+<script>
+let REGIONS={},CFG={},ALERTS=null;
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function emoji(t,day=true){t=(t||"").toLowerCase();
+ if(/thunder|t-storm/.test(t))return"⛈️";
+ if(/snow|flurr/.test(t))return"🌨️";
+ if(/sleet|freezing|ice/.test(t))return"🧊";
+ if(/rain|shower|drizzle/.test(t))return/(chance|slight|isolated|scattered|patchy|drizzle)/.test(t)?"🌦️":"🌧️";
+ if(/fog|haze|smoke/.test(t))return"🌫️";
+ if(/partly/.test(t))return day?"⛅":"☁️";
+ if(/mostly sunny|mostly clear/.test(t))return day?"🌤️":"🌙";
+ if(/sunny|clear/.test(t))return day?"☀️":"🌙";
+ if(/cloud|overcast/.test(t))return"☁️";
+ return"🌡️";}
+const hfmt=h=>h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM";
+const ptype=t=>{t=(t||"").toLowerCase();return/sleet|freezing|ice|wintry|rain and snow|snow and rain/.test(t)?"ice":/snow|flurr/.test(t)?"snow":"rain"};
+const rainTxt=(r,t)=>{const w=t==="snow"?["❄️","Snow"]:t==="ice"?["🧊","Wintry mix"]:["🌧","Rain"];return w[0]+" "+(r<0?(t==="snow"?"Snowing now":t==="ice"?"Wintry mix now":"Raining now"):w[1]+" likely from ~"+hfmt(r))};
+const pop=x=>(x&&x.probabilityOfPrecipitation&&x.probabilityOfPrecipitation.value)||0;
+const ymd=s=>s.slice(0,10);
+const hr12=d=>{const h=d.getHours();return h===0?"12a":h<12?h+"a":h===12?"12p":(h-12)+"p"};
+async function j(url){for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return r.json()}catch(e){}await new Promise(r=>setTimeout(r,800*(i+1)))}throw new Error("fetch failed")}
+function cacheGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+async function loadStore(s){
+ const key="nwspt-"+s.lat+","+s.lon;let pt=cacheGet(key);
+ if(!pt){const p=await j(`https://api.weather.gov/points/${s.lat},${s.lon}`);pt={f:p.properties.forecast,h:p.properties.forecastHourly};cacheSet(key,pt)}
+ let f,h;
+ try{[f,h]=await Promise.all([j(pt.f),j(pt.h)])}
+ catch(e){localStorage.removeItem&&cacheSet(key,null);throw e}
+ const per=f.properties.periods, hrs=h.properties.periods;
+ // group 12-hr periods into days
+ const days=[];const byDate={};
+ per.forEach(p=>{const d=ymd(p.startTime);let o=byDate[d];if(!o){o=byDate[d]={date:d,hi:null,lo:null,p:0,txt:null,day:null};days.push(o)}
+  if(p.isDaytime){o.hi=p.temperature;o.txt=p.shortForecast;o.day=true;o.wind=p.windSpeed}else{o.lo=p.temperature;if(!o.txt){o.txt=p.shortForecast;o.day=false;o.wind=p.windSpeed}}
+  o.p=Math.max(o.p,pop(p))});
+ // night period belongs to its evening date; low for a day = that night's low
+ const rs={};hrs.forEach((x,i)=>{const d=ymd(x.startTime);if(rs[d]===undefined&&pop(x)>=50)rs[d]={h:i===0?-1:+x.startTime.slice(11,13),t:ptype(x.shortForecast)}});
+ days.forEach(o=>{if(rs[o.date]){o.rain=rs[o.date].h;o.ptype=rs[o.date].t}});
+ return {s,days:days.slice(0,7),hours:hrs.slice(0,24),now:hrs[0],updated:f.properties.updateTime||f.properties.generatedAt};
+}
+function outlook(d,i){const r=x=>x&&x.p>=50;
+ if(r(d[i])){const t=d[i].ptype||ptype(d[i].txt);return["bad",t==="snow"?"Snow":t==="ice"?"Ice":"Rain"]}
+ if(d[i].hi!=null&&d[i].hi<40)return["warn","Cold"];
+ if(d[i].p>=30)return["warn","Iffy"];
+ if(i>0&&r(d[i-1]))return["great","Rebound"];
+ return["good","Good"];}
+const dayName=(iso,i)=>i===0?"Today":DOW[new Date(iso+"T12:00").getDay()];
+const md=iso=>{const d=new Date(iso+"T12:00");return(d.getMonth()+1)+"/"+d.getDate()};
+const cellStyle=p=>p>=50?"background:var(--badbg);color:var(--bad)":p>=30?"background:var(--warnbg);color:var(--warn)":"background:var(--goodbg);color:var(--good)";
+
+let st={state:"GA",dist:0,store:0};
+function restoreSel(){try{const v=JSON.parse(localStorage.getItem("eastwx-sel"));if(v&&REGIONS[v.state]&&REGIONS[v.state].districts[v.dist])st=v}catch(e){}}
+const save=()=>{try{localStorage.setItem("eastwx-sel",JSON.stringify(st))}catch(e){}};
+const CACHE={}; // key -> {t,data}
+const keyOf=s=>s[3]+","+s[4];
+async function getStore(s,force){
+ const k=keyOf(s),c=CACHE[k];
+ if(c&&!force&&Date.now()-c.t<30*60*1000)return c.data;
+ const data=await loadStore({label:s[0],street:s[1],city:s[2],lat:s[3],lon:s[4]});
+ CACHE[k]={t:Date.now(),data};return data;
+}
+function navRender(){
+ document.getElementById("states").innerHTML=Object.entries(REGIONS).map(([k,v])=>{const n=v.districts.reduce((a,d)=>a+d[1].length,0);
+  return `<button class="state ${k===st.state?"on":""}" data-k="${k}">${v.name}<small>${v.districts.length} districts · ${n} stores</small></button>`}).join("");
+ document.getElementById("dists").innerHTML=REGIONS[st.state].districts.map((d,i)=>`<button class="dist ${i===st.dist?"on":""}" data-i="${i}">${d[0]} <small>(${d[1].length})</small></button>`).join("");
+ document.querySelectorAll(".state").forEach(b=>b.onclick=()=>{st={state:b.dataset.k,dist:0,store:0};save();navRender();load()});
+ document.querySelectorAll(".dist").forEach(b=>b.onclick=()=>{st.dist=+b.dataset.i;st.store=0;save();navRender();load()});
+}
+let DATA=[],LIST=[];
+function render(){
+ const ok=DATA.filter(x=>x&&!x.err);if(!ok.length)return;
+ if(!DATA[st.store]||DATA[st.store].err)st.store=DATA.indexOf(ok[0]);
+ const base=ok[0].days, dname=REGIONS[st.state].districts[st.dist][0];
+ let html=`<h2>Wash outlook – ${dname}</h2><div class="card"><div class="outlook">`+
+  base.map((d,i)=>{const labs=ok.map(x=>x.days[i]?outlook(x.days,i):["good","Good"]);const cnt={};labs.forEach(l=>cnt[l[0]]=(cnt[l[0]]||0)+1);
+   const rank={bad:0,warn:1,good:2,great:3};const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||rank[a]-rank[b])[0];const lab=labs.find(l=>l[0]===top)[1];
+   const maxP=Math.max(...ok.map(x=>x.days[i]?x.days[i].p:0));const rsv=ok.map(x=>x.days[i]&&x.days[i].rain).filter(v=>v!=null);const first=rsv.length?Math.min(...rsv):null;
+   return`<div class="od ${top}"><div class="n">${dayName(d.date,i)}</div><div class="e">${emoji(d.txt,d.day)}</div><div class="l">${lab}</div><div class="l" style="font-weight:500;opacity:.8">${maxP}%</div>${first!=null?`<div class="rtile">${first<0?"Now":"~"+hfmt(first)}</div>`:""}</div>`}).join("")+
+  `</div><div class="legend"><span class="tag great">Rebound</span> dry day after rain <span class="tag good">Good</span> dry <span class="tag warn">Iffy</span> some risk <span class="tag bad">Rain</span> slow day</div></div>`;
+ html+=`<h2>Store</h2><div class="chips">`+LIST.map((s,i)=>`<button class="chip ${i===st.store?"on":""}" data-i="${i}" ${DATA[i]&&DATA[i].err?"disabled":""}>${s[0]}<small>${s[1]}</small></button>`).join("")+`</div>`;
+ const X=DATA[st.store],s=X.s,n=X.now,d=X.days;
+ const rh=n.relativeHumidity&&n.relativeHumidity.value;
+ html+=`<div class="card" style="margin-top:10px"><div class="now"><div class="icon">${emoji(n.shortForecast,n.isDaytime)}</div><div class="big">${n.temperature}°</div></div>
+  <div class="cond">${n.shortForecast}${d[0].hi!=null?` · H ${d[0].hi}°`:""}${d[0].lo!=null?` L ${d[0].lo}°`:""}</div>
+  <div class="stats">${rh!=null?`<span>Humidity <b>${Math.round(rh)}%</b></span>`:""}<span>Wind <b>${n.windSpeed} ${n.windDirection||""}</b></span><span>Rain chance <b>${d[0].p}%</b></span>${d[0].rain!=null?`<span style="color:var(--bad)"><b>${rainTxt(d[0].rain,d[0].ptype)}</b></span>`:""}</div>
+  <div class="addr"><span>📍 ${s.street}, ${s.city}, ${st.state}</span><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}" target="_blank" rel="noopener">Full NWS forecast ↗</a></div></div>`;
+ html+=`<h2>Next 24 hours</h2><div class="card"><div class="hours">`+X.hours.map((h,i)=>`<div class="hr"><div class="t">${i===0?"Now":hr12(new Date(h.startTime))}</div><div class="e">${emoji(h.shortForecast,h.isDaytime)}</div><div class="T">${h.temperature}°</div><div class="p">${pop(h)>=20?pop(h)+"%":""}</div></div>`).join("")+`</div></div>`;
+ html+=`<h2>7-day forecast</h2><div class="card days">`+d.map((x,i)=>{const[c,l]=outlook(d,i);
+  return`<div class="row"><div class="dname">${dayName(x.date,i)}<small>${md(x.date)}</small></div><div class="e2">${emoji(x.txt,x.day)}</div>
+   <div class="dmid">${x.txt} · 💧${x.p}%${x.wind?` · 💨${x.wind}`:""}${x.rain!=null?`<div class="rt">${rainTxt(x.rain,x.ptype)}</div>`:""}<div class="bar"><i style="width:${x.p}%"></i></div></div>
+   <div class="dright"><div class="temps">${x.hi!=null?x.hi+"°":"–"} <span>${x.lo!=null?x.lo+"°":""}</span></div><span class="tag ${c}">${l}</span></div></div>`}).join("")+`</div>`;
+ html+=`<h2>Rain chance – ${dname}</h2><div class="card scroll"><table class="grid"><tr><th>Store</th>${base.map((x,i)=>`<th>${dayName(x.date,i)}</th>`).join("")}</tr>`+
+  DATA.map((x,j)=>`<tr><td>${LIST[j][0]}</td>${x.err?`<td colspan="7" style="color:var(--mute)">unavailable</td>`:base.map((b,i)=>{const p=x.days[i]?x.days[i].p:0;return`<td><div class="cell" style="${cellStyle(p)}">${p}%</div></td>`}).join("")}</tr>`).join("")+`</table></div>`;
+ document.getElementById("app").innerHTML=html;
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.store=+b.dataset.i;save();render()});
+}
+let seq=0;
+async function load(force){
+ const my=++seq;const btn=document.getElementById("refresh");btn.disabled=true;btn.textContent="Loading…";
+ LIST=REGIONS[st.state].districts[st.dist][1];
+ if(!LIST.every(s=>CACHE[keyOf(s)]))document.getElementById("app").innerHTML='<div class="loading">Loading forecasts from the National Weather Service…</div>';
+ const res=await Promise.all(LIST.map(s=>getStore(s,force).catch(e=>({s,err:true}))));
+ if(my!==seq)return;
+ const bad=res.filter(r=>r.err).length;const m=document.getElementById("msg");
+ if(bad===res.length){m.style.display="block";m.textContent="Couldn't reach the National Weather Service. Check your connection and tap Refresh.";document.getElementById("app").innerHTML="";}
+ else{DATA=res;render();m.style.display=bad?"block":"none";m.textContent=bad?`${bad} store(s) didn't load – tap Refresh to retry.`:"";
+  document.getElementById("upd").textContent="Updated "+new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" · live from NWS";}
+ btn.disabled=false;btn.textContent="↻ Refresh";
+}
+document.getElementById("refresh").onclick=()=>load(true);
+const getJ=u=>fetch(u+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.json());
+function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function renderAlerts(){
+ const el=document.getElementById("alerts");
+ if(!ALERTS||!ALERTS.groups||!ALERTS.groups.length||ALERTS.date<todayISO()){el.innerHTML=location.hash==="#alerts"?`<div class="card alertbox"><b>✅ No rain or snow expected during business hours.</b></div>`:"";return}
+ const word=ALERTS.date===todayISO()?"Today":"Tomorrow";
+ el.innerHTML=`<div class="card alertbox"><div class="ah">⚠️ ${word} · ${dayName(ALERTS.date,1)} ${md(ALERTS.date)} · 6 AM–9 PM</div>`+
+  ALERTS.groups.map(g=>`<div class="ag"><div class="at">${g.icon} ${g.label} expected in:</div>`+
+   g.states.map(s=>`<div class="as"><span class="an">${s.name}</span>`+s.districts.map(d=>`<button class="ad" data-s="${s.state}" data-d="${d.index}">${d.name} <small>~${hfmt(d.start)} · ${d.stores}/${d.of}</small></button>`).join("")+`</div>`).join("")+`</div>`).join("")+
+  `<div class="sub" style="margin-top:6px">Tap a district to see its stores.</div></div>`;
+ el.querySelectorAll(".ad").forEach(b=>b.onclick=()=>{st={state:b.dataset.s,dist:+b.dataset.d,store:0};save();navRender();load();
+  setTimeout(()=>document.getElementById("app").scrollIntoView({behavior:"smooth"}),50)});
+}
+function subDialog(){
+ const t=CFG.topic||"",srv=(CFG.ntfy_server||"https://ntfy.sh").replace(/\/$/,"");
+ const d=document.createElement("div");d.className="modal";d.innerHTML=`<div class="mbox">
+  <h3 style="margin:0 0 8px">🔔 Get weather alerts</h3>
+  <div class="sub" style="margin-bottom:10px">One notification at 5 AM (today) and 5 PM (tomorrow) when rain, snow or ice is expected at any store during business hours. Nothing on clear days.</div>
+  <ol class="steps"><li>Install the free <b>ntfy</b> app:<br><a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></li>
+  <li>In ntfy tap <b>+</b> and subscribe to this channel:<div class="topic"><code>${t}</code><button class="btn" id="cp">Copy</button></div></li>
+  <li>Done. Tapping an alert opens this page.</li></ol>
+  <div style="display:flex;gap:8px;margin-top:10px"><a class="btn" href="ntfy://${srv.replace(/^https?:\/\//,"")}/${t}">Open in ntfy</a><button class="btn" id="cl">Close</button></div></div>`;
+ document.body.appendChild(d);
+ d.querySelector("#cl").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+ d.querySelector("#cp").onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent="Copied"}catch(x){e.target.textContent="Select & copy"}};
+}
+document.getElementById("sub").onclick=subDialog;
+(async()=>{
+ try{[REGIONS,CFG]=await Promise.all([getJ("stores.json"),getJ("config.json")])}catch(e){document.getElementById("msg").style.display="block";document.getElementById("msg").textContent="Couldn't load the store list. Refresh the page.";return}
+ try{ALERTS=await getJ("alerts.json")}catch(e){}
+ restoreSel();navRender();renderAlerts();load();setInterval(()=>load(true),30*60*1000);
+ setInterval(async()=>{try{ALERTS=await getJ("alerts.json");renderAlerts()}catch(e){}},30*60*1000);
+ if(location.hash==="#alerts")document.getElementById("alerts").scrollIntoView();
+})();
+</script>
+</body>
+</html>

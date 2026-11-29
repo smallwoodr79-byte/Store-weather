@@ -1,0 +1,53 @@
+name: Store weather alerts
+
+on:
+  schedule:
+    # 5 AM and 5 PM Eastern. Both UTC hours are listed so it works in standard
+    # and daylight time; the script only acts in the 5 AM / 5 PM Eastern hour.
+    - cron: "2 9,10 * * *"
+    - cron: "2 21,22 * * *"
+  workflow_dispatch:
+    inputs:
+      when:
+        description: "Which day to check"
+        type: choice
+        options: [today, tomorrow]
+        default: today
+      dry_run:
+        description: "Dry run (show the message, don't send)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-alerts
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check forecast and notify
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ARGS="${{ inputs.when }} --force"
+            if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          else
+            ARGS="auto"
+          fi
+          python notify.py $ARGS
+      - name: Save alerts for the web page
+        run: |
+          git config user.name "store-weather-bot"
+          git config user.email "store-weather-bot@users.noreply.github.com"
+          git add alerts.json
+          git diff --cached --quiet || (git commit -m "Update weather alerts" && git push)
