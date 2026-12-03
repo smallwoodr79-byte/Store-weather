@@ -1,8 +1,76 @@
 {
- "key": "2026-12-03-tomorrow",
+ "key": "2026-12-04-tomorrow",
  "mode": "tomorrow",
- "date": "2026-12-03",
- "generated": "2026-12-02T17:49-05:00",
- "groups": [],
+ "date": "2026-12-04",
+ "generated": "2026-12-03T17:42-05:00",
+ "groups": [
+  {
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
+   "states": [
+    {
+     "state": "FL",
+     "name": "Florida",
+     "districts": [
+      {
+       "name": "Jacksonville North & Beaches",
+       "index": 0,
+       "start": 18,
+       "stores": 3,
+       "of": 6
+      },
+      {
+       "name": "Jacksonville South & St Johns",
+       "index": 1,
+       "start": 19,
+       "stores": 3,
+       "of": 5
+      },
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "start": 18,
+       "stores": 5,
+       "of": 5
+      },
+      {
+       "name": "St Augustine & Volusia",
+       "index": 3,
+       "start": 19,
+       "stores": 1,
+       "of": 4
+      }
+     ]
+    },
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "start": 6,
+       "stores": 6,
+       "of": 6
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Scranton",
+       "index": 2,
+       "start": 19,
+       "stores": 2,
+       "of": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "failed": []
 }
