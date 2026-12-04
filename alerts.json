@@ -1,76 +1,8 @@
 {
- "key": "2026-12-04-today",
- "mode": "today",
- "date": "2026-12-04",
- "generated": "2026-12-04T05:54-05:00",
- "groups": [
-  {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
-   "states": [
-    {
-     "state": "FL",
-     "name": "Florida",
-     "districts": [
-      {
-       "name": "Clay County & Westside",
-       "index": 2,
-       "start": 16,
-       "stores": 5,
-       "of": 5
-      }
-     ]
-    },
-    {
-     "state": "GA",
-     "name": "Georgia",
-     "districts": [
-      {
-       "name": "Atlanta",
-       "index": 0,
-       "start": 7,
-       "stores": 6,
-       "of": 6
-      },
-      {
-       "name": "Savannah",
-       "index": 1,
-       "start": 17,
-       "stores": 7,
-       "of": 7
-      }
-     ]
-    },
-    {
-     "state": "PA",
-     "name": "Pennsylvania",
-     "districts": [
-      {
-       "name": "Chester County",
-       "index": 0,
-       "start": 19,
-       "stores": 3,
-       "of": 3
-      },
-      {
-       "name": "Norristown",
-       "index": 1,
-       "start": 20,
-       "stores": 4,
-       "of": 4
-      },
-      {
-       "name": "Scranton",
-       "index": 2,
-       "start": 20,
-       "stores": 2,
-       "of": 2
-      }
-     ]
-    }
-   ]
-  }
- ],
+ "key": "2026-12-05-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-05",
+ "generated": "2026-12-04T17:54-05:00",
+ "groups": [],
  "failed": []
 }
