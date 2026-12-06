@@ -1,8 +1,8 @@
 {
- "key": "2026-12-06-today",
- "mode": "today",
- "date": "2026-12-06",
- "generated": "2026-12-06T05:46-05:00",
+ "key": "2026-12-07-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-07",
+ "generated": "2026-12-06T17:46-05:00",
  "groups": [
   {
    "type": "rain",
@@ -10,28 +10,42 @@
    "label": "Rain",
    "states": [
     {
-     "state": "GA",
-     "name": "Georgia",
+     "state": "FL",
+     "name": "Florida",
      "districts": [
       {
-       "name": "Atlanta",
+       "name": "Jacksonville North & Beaches",
        "index": 0,
-       "start": 9,
+       "start": 14,
        "stores": 6,
        "of": 6
+      },
+      {
+       "name": "Jacksonville South & St Johns",
+       "index": 1,
+       "start": 15,
+       "stores": 5,
+       "of": 5
+      },
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "start": 14,
+       "stores": 5,
+       "of": 5
       }
      ]
     },
     {
-     "state": "PA",
-     "name": "Pennsylvania",
+     "state": "GA",
+     "name": "Georgia",
      "districts": [
       {
-       "name": "Scranton",
-       "index": 2,
-       "start": 20,
-       "stores": 2,
-       "of": 2
+       "name": "Savannah",
+       "index": 1,
+       "start": 10,
+       "stores": 7,
+       "of": 7
       }
      ]
     }
