@@ -1,8 +1,8 @@
 {
- "key": "2026-12-06-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-06-today",
+ "mode": "today",
  "date": "2026-12-06",
- "generated": "2026-12-05T17:45-05:00",
+ "generated": "2026-12-06T05:46-05:00",
  "groups": [
   {
    "type": "rain",
@@ -16,9 +16,22 @@
       {
        "name": "Atlanta",
        "index": 0,
-       "start": 7,
+       "start": 9,
        "stores": 6,
        "of": 6
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Scranton",
+       "index": 2,
+       "start": 20,
+       "stores": 2,
+       "of": 2
       }
      ]
     }
