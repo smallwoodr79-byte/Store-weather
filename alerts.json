@@ -1,8 +1,8 @@
 {
- "key": "2026-12-07-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-07-today",
+ "mode": "today",
  "date": "2026-12-07",
- "generated": "2026-12-06T17:46-05:00",
+ "generated": "2026-12-07T05:06-05:00",
  "groups": [
   {
    "type": "rain",
@@ -23,15 +23,8 @@
       {
        "name": "Jacksonville South & St Johns",
        "index": 1,
-       "start": 15,
-       "stores": 5,
-       "of": 5
-      },
-      {
-       "name": "Clay County & Westside",
-       "index": 2,
-       "start": 14,
-       "stores": 5,
+       "start": 19,
+       "stores": 1,
        "of": 5
       }
      ]
@@ -43,9 +36,22 @@
       {
        "name": "Savannah",
        "index": 1,
-       "start": 10,
+       "start": 8,
        "stores": 7,
        "of": 7
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Scranton",
+       "index": 2,
+       "start": 6,
+       "stores": 1,
+       "of": 2
       }
      ]
     }
