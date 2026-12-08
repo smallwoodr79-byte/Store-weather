@@ -1,62 +1,8 @@
 {
- "key": "2026-12-07-today",
+ "key": "2026-12-08-today",
  "mode": "today",
- "date": "2026-12-07",
- "generated": "2026-12-07T05:06-05:00",
- "groups": [
-  {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
-   "states": [
-    {
-     "state": "FL",
-     "name": "Florida",
-     "districts": [
-      {
-       "name": "Jacksonville North & Beaches",
-       "index": 0,
-       "start": 14,
-       "stores": 6,
-       "of": 6
-      },
-      {
-       "name": "Jacksonville South & St Johns",
-       "index": 1,
-       "start": 19,
-       "stores": 1,
-       "of": 5
-      }
-     ]
-    },
-    {
-     "state": "GA",
-     "name": "Georgia",
-     "districts": [
-      {
-       "name": "Savannah",
-       "index": 1,
-       "start": 8,
-       "stores": 7,
-       "of": 7
-      }
-     ]
-    },
-    {
-     "state": "PA",
-     "name": "Pennsylvania",
-     "districts": [
-      {
-       "name": "Scranton",
-       "index": 2,
-       "start": 6,
-       "stores": 1,
-       "of": 2
-      }
-     ]
-    }
-   ]
-  }
- ],
+ "date": "2026-12-08",
+ "generated": "2026-12-08T05:55-05:00",
+ "groups": [],
  "failed": []
 }
