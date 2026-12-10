@@ -1,8 +1,8 @@
 {
- "key": "2026-12-10-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-10-today",
+ "mode": "today",
  "date": "2026-12-10",
- "generated": "2026-12-09T17:11-05:00",
+ "generated": "2026-12-10T05:39-05:00",
  "groups": [
   {
    "type": "rain",
@@ -14,10 +14,31 @@
      "name": "Florida",
      "districts": [
       {
+       "name": "Jacksonville North & Beaches",
+       "index": 0,
+       "start": 6,
+       "stores": 6,
+       "of": 6
+      },
+      {
+       "name": "Jacksonville South & St Johns",
+       "index": 1,
+       "start": 6,
+       "stores": 5,
+       "of": 5
+      },
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "start": 6,
+       "stores": 5,
+       "of": 5
+      },
+      {
        "name": "St Augustine & Volusia",
        "index": 3,
        "start": 6,
-       "stores": 2,
+       "stores": 4,
        "of": 4
       }
      ]
@@ -30,7 +51,7 @@
        "name": "Savannah",
        "index": 1,
        "start": 6,
-       "stores": 6,
+       "stores": 7,
        "of": 7
       }
      ]
