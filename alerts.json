@@ -1,29 +1,8 @@
 {
- "key": "2026-12-11-today",
- "mode": "today",
- "date": "2026-12-11",
- "generated": "2026-12-11T05:33-05:00",
- "groups": [
-  {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
-   "states": [
-    {
-     "state": "PA",
-     "name": "Pennsylvania",
-     "districts": [
-      {
-       "name": "Chester County",
-       "index": 0,
-       "start": 8,
-       "stores": 2,
-       "of": 3
-      }
-     ]
-    }
-   ]
-  }
- ],
+ "key": "2026-12-12-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-12",
+ "generated": "2026-12-11T17:06-05:00",
+ "groups": [],
  "failed": []
 }
