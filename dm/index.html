@@ -225,12 +225,12 @@ const lc=s=>String(s||"").trim().toLowerCase();
 const CFG=window.DM_CONFIG||{};const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
 const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const TABLES=["dms","stores","visits","focuses","audits","evals","kpis","admins"];
-const DB={dms:[],stores:[],visits:[],focuses:[],audits:[],evals:[],kpis:[],admins:[]};
+const DB={dms:[],stores:[],visits:[],focuses:[],audits:[],evals:[],kpis:[],admins:[],kpi_editors:[]};
 const KEY="dm-tracker-demo-v7";
 let memStore=null;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){memStore=JSON.stringify(DB)}}
 async function loadAll(){
-  if(LIVE){for(const t of TABLES){const{data,error}=await sb.from(t).select("*");if(error)throw error;DB[t]=data||[]}return}
+  if(LIVE){for(const t of TABLES){const{data,error}=await sb.from(t).select("*");if(error)throw error;DB[t]=data||[]}try{const{data}=await sb.from("kpi_editors").select("*");DB.kpi_editors=data||[]}catch(e){DB.kpi_editors=[]}return}
   let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){raw=memStore}
   if(raw){Object.assign(DB,JSON.parse(raw))}else{Object.assign(DB,sample());saveLocal()}
 }
@@ -260,10 +260,10 @@ async function savePrefs(){
 }
 
 /* ---------------- who is signed in ---------------- */
-const ME={email:"",name:"",admin:false,dmId:null};
+const ME={email:"",name:"",admin:false,dmId:null,kpi:false};
 function setMe(email){
   ME.email=lc(email);const dm=DB.dms.find(d=>lc(d.email)===ME.email);const ad=DB.admins.find(a=>lc(a.email)===ME.email);
-  ME.dmId=dm?dm.id:null;ME.admin=!!ad;ME.name=dm?dm.name:ad?ad.name:email;
+  ME.dmId=dm?dm.id:null;ME.admin=!!ad;ME.kpi=!!ad||(DB.kpi_editors||[]).some(k=>lc(k.email)===ME.email);ME.name=dm?dm.name:ad?ad.name:email;
 }
 const canEdit=dmId=>ME.admin||(ME.dmId&&ME.dmId===dmId);
 
@@ -401,7 +401,7 @@ function boardPage(){
     ds.forEach(d=>{const s=ymd(d),vs=visitsOn(dm.id,s),we=d.getDay()===0||d.getDay()===6,lim=wk?9:3;
       h+=`<div class="cell${we?" we":""}${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}>${vs.slice(0,lim).map(v=>pin(v,wk)).join("")}${vs.length>lim?`<span class="more">+${vs.length-lim} more</span>`:""}</div>`})}
   const op=ME.admin&&P.banner?openSupport().length:0;
-  const tour=ME.admin&&!P.seenTour?`<div class="card" style="margin-bottom:12px;border-color:var(--pink)"><h3>Welcome, ${esc(ME.name.split(" ")[0])}. Your dashboard has a few extras</h3><ul style="margin:6px 0 10px;padding-left:20px;line-height:1.6"><li><b>Support</b> tab: every "Support needed from Taylor" request from your DMs. Reply, then mark it resolved.</li><li><b>KPIs</b> tab: enter or paste each district\'s numbers under "Enter or update numbers" (or let Claude do it; see your guide).</li><li><b>DMs &amp; Stores</b>: assign each Florida and PA district to its DM with one dropdown, move stores, edit any DM.</li><li><b>GM Evals</b>: each DM logs a written eval per GM (strengths, opportunities, action plan). The board counts GMs evaluated this month.</li><li><b>Edit anything</b>: you can add or change visits, focuses and audits for every DM, not just view them.</li><li><b>Customize my view</b> (under your name, top right): choose which KPIs show, hide weekends or DMs, pick your start page.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-custom="1">Customize my view</button><button class="ib" data-tourdone="1">Got it</button></div></div>`:"";
+  const tour=ME.admin&&!P.seenTour?`<div class="card" style="margin-bottom:12px;border-color:var(--pink)"><h3>Welcome, ${esc(ME.name.split(" ")[0])}. Your dashboard has a few extras</h3><ul style="margin:6px 0 10px;padding-left:20px;line-height:1.6"><li><b>Support</b> tab: every "Support needed from Taylor" request from your DMs. Reply, then mark it resolved.</li><li><b>KPIs</b> tab: click <b>Have Claude update today\'s numbers</b> once a day. Claude reads Jan Cotin\'s Daily Reporting email and fills in every district (see your guide for the one-time setup).</li><li><b>DMs &amp; Stores</b>: assign each Florida and PA district to its DM with one dropdown, move stores, edit any DM.</li><li><b>GM Evals</b>: each DM logs a written eval per GM (strengths, opportunities, action plan). The board counts GMs evaluated this month.</li><li><b>Edit anything</b>: you can add or change visits, focuses and audits for every DM, not just view them.</li><li><b>Customize my view</b> (under your name, top right): choose which KPIs show, hide weekends or DMs, pick your start page.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-custom="1">Customize my view</button><button class="ib" data-tourdone="1">Got it</button></div></div>`:"";
   return tour+(op?`<div class="supbar">${op} support request${op===1?"":"s"} from your DMs waiting on you <button class="btn" data-go="support">Open Support</button></div>`:"")+legend()+`<div class="board">${h}</div></div><p class="note">${P.hide.length?`${P.hide.length} DM${P.hide.length>1?"s":""} hidden in your view. `:""}Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
 }
 function dmPage(dm){
@@ -465,17 +465,17 @@ function kpiPage(){
   h+=`<div class="scroll"><table class="sb"><thead><tr><th>District</th><th class="num">Car count</th><th class="num">Conversion</th><th class="num">Labor vs budget</th><th class="num">Audits</th><th class="num">GM Evals</th></tr></thead><tbody>`;
   for(const dm of sortedDms())h+=row(dm.name,`${dm.region}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}`,dm.color,kpi(dm.id,mk));
   h+=row("East Coast total",`${DB.stores.length} stores`,"#15171c",kpi("ALL",mk),"tot")+`</tbody></table></div>`;
-  if(ME.admin&&mk===monthKey(new Date())){
+  if(ME.kpi&&mk===monthKey(new Date())){
     const y=ymd(addD(new Date(),-1)),rows=DB.kpis.filter(x=>x.month===mk),thru=rows.map(x=>x.through_date).filter(Boolean).sort(),last=rows.map(x=>x.updated_at).filter(Boolean).sort().pop();
     const done=rows.length&&thru.length===sortedDms().length&&thru[0]>=y,part=rows.length&&!done;
     h=h.replace('<div class="keyline">',`<div class="card" style="margin:10px 0 14px;border-color:${done?"var(--good)":"var(--pink)"}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Daily update</h3><span class="chip ${done?"up":part?"eq":"dn"}">${done?"✓ Done through "+esc(fmtD(y)):part?"● Partly updated, oldest "+esc(fmtD(thru[0]||"")):"▼ Not updated yet"}</span></div>
-    <p class="note" style="margin:6px 0 10px">Pull month-to-date numbers through yesterday (${esc(fmtD(y))}) for each district, then enter them below.${last?` Last saved ${esc(new Date(last).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}.`:""}</p>
+    <p class="note" style="margin:6px 0 10px">Numbers come from Jan Cotin's Daily Reporting email, month to date through yesterday (${esc(fmtD(y))}). Click the button once a day, after Jan's email arrives (around 2 PM).${last?` Last saved ${esc(new Date(last).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}.`:""}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;height:46px;font-size:16px;padding:0 18px" href="https://claude.ai/new?q=${encodeURIComponent(DAILY_PROMPT())}" target="_blank" rel="noopener">✦ Have Claude update today's numbers ↗</a><button class="ib" data-copyprompt="1">Copy the prompt instead</button><span id="cpmsg" class="note"></span></div>
-    <p class="note" style="margin:8px 0 0">Opens Claude with today's request ready. Press Enter, and Claude signs into Sonny's and Paylocity in its browser (you type the passwords), pulls every district, fills in the KPIs below and tells you what it found. Use the Claude desktop app so Claude has its browser.</p>
-    <details style="margin-top:8px"><summary class="note" style="display:inline">Doing it by hand?</summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="ib" style="display:inline-flex;align-items:center;text-decoration:none" href="https://luvcarwash.sonnyscontrols.com" target="_blank" rel="noopener">Open Sonny's ↗</a><a class="ib" style="display:inline-flex;align-items:center;text-decoration:none" href="https://access.paylocity.com" target="_blank" rel="noopener">Open Paylocity ↗</a><button class="ib" data-daily="1">Enter today's numbers</button></div></details></div><div class="keyline">`);
+    <p class="note" style="margin:8px 0 0">Opens Claude with the request ready: press Enter and it reads Jan's newest report and fills in every district. One-time setup: in Claude, turn on the Microsoft 365 connector and sign in with your LUV account. Use the Claude desktop app so Claude has its browser to save the numbers here.</p>
+    <details style="margin-top:8px"><summary class="note" style="display:inline">Doing it by hand?</summary><p class="note" style="margin:6px 0">Open Jan's latest "Daily Reporting" email and its Revenue-Labor-Membership Tracker file. Labor tab: Cars (MTD), Car Budget (MTD), MTD hours and Vs. Budget. Membership tab: MTD Sales and MTD Retail Cars.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib" data-daily="1">Enter today's numbers</button></div></details></div><div class="keyline">`);
   }
-  if(ME.admin){
-    h+=`<details class="card" style="margin-top:16px"${S.openK?" open":""}><summary><b>Enter or update numbers</b> <span class="note">(Taylor)</span></summary><p class="note">Totals for all of each DM's stores combined, from the 1st of the month through "Data through." The labor budget is the full month's budgeted hours; the app prorates it. No commas needed.</p><form id="kform"><div class="scroll"><table><thead><tr><th>DM</th><th>Data through</th>${KF.map(([,l])=>`<th class="num">${l}</th>`).join("")}</tr></thead><tbody>`;
+  if(ME.kpi){
+    h+=`<details class="card" style="margin-top:16px"${S.openK?" open":""}><summary><b>Enter or update numbers</b></summary><p class="note">Totals for all of each DM's stores combined, from the 1st of the month through "Data through." The labor budget is the full month's budgeted hours; the app prorates it. No commas needed.</p><form id="kform"><div class="scroll"><table><thead><tr><th>DM</th><th>Data through</th>${KF.map(([,l])=>`<th class="num">${l}</th>`).join("")}</tr></thead><tbody>`;
     for(const dm of sortedDms()){const r=DB.kpis.find(x=>x.dm_id===dm.id&&x.month===mk)||{};
       h+=`<tr data-kdm="${dm.id}"><td><b>${esc(dm.name)}</b><br><small style="color:var(--mute)">${esc(dm.region)}</small></td><td><input class="kin" type="date" name="through_date" value="${esc(r.through_date||"")}" style="text-align:left"></td>${KF.map(([f])=>`<td><input class="kin" inputmode="decimal" name="${f}" value="${esc(r[f]??"")}"></td>`).join("")}</tr>`}
     h+=`</tbody></table></div><div style="display:flex;gap:8px;margin:12px 0;align-items:center"><button class="btn" type="submit">Save KPIs</button><span id="kmsg" class="note"></span></div></form>`;
@@ -610,13 +610,15 @@ $("#dfoot").addEventListener("click",async e=>{
 });
 $("#dform").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="cancel")return;e.preventDefault()});
 function alertInModal(m){let x=$("#dbody .err");if(!x){x=document.createElement("div");x.className="err full";$("#dbody").prepend(x)}x.textContent=m}
-const DAILY_PROMPT=()=>`Using the built-in browser, update the district KPIs in the DM Calendar at https://washweather.com/dm for the 1st of this month through yesterday (${ymd(addD(new Date(),-1))}).
-1. In the built-in browser, open washweather.com/dm > DMs & Stores. The stores under each DM are their district.
-2. In Sonny's (luvcarwash.sonnyscontrols.com), for each district with its stores combined, pull: total cars (all washes), paid single-wash cars (single washes only, no member or free/test washes), and new memberships sold.
-3. In Paylocity, pull total hourly labor hours for the same stores and dates.
-4. In the DM Calendar, open KPIs > Enter or update numbers, and for each DM fill in Data through (${ymd(addD(new Date(),-1))}), Total cars, Paid single-wash cars, New memberships sold and Labor hours (actual). Leave the two budget boxes as they are unless they're blank and I gave you budgets. Click Save KPIs.
-Rules: only change KPI numbers. If a sign-in page appears, stop and ask me to sign in. If a number can't be found, leave it blank and tell me which.
-5. Tell me each district's car count, conversion and labor vs budget, and anything missing or unusual.`;
+const DAILY_PROMPT=()=>{const y=addD(new Date(),-1);return`Update the district KPIs in the DM Calendar (https://washweather.com/dm) from Jan Cotin's daily report, month to date through yesterday (${ymd(y)}).
+1. In Outlook (Microsoft 365 connector), find the newest email from Jan Cotin (jcotin@luvcarwash.com) titled "Daily Reporting". It links to "Revenue-Labor-Membership_Tracker_MM.DD.YY.xlsx" on SharePoint (search SharePoint for that file name; it lives in Daily Performance Trackers). Note its "Select Date" (the day its numbers run through; normally ${ymd(y)}). If it's older, use it anyway and tell me.
+2. Use the "Districts" rows for: Atlanta, Savannah, North Jacksonville, East Jacksonville, West Jacksonville, South Florida, North Pennsylvania, South Pennsylvania.
+   - Labor tab: Cars (MTD) = Total cars. Car Budget (MTD). "Month To Date" Approved & Pending Hours = Labor hours. MTD labor budget = those hours minus the MTD "Vs. Budget" (Vs. Budget is hours minus budget; negatives are in parentheses).
+   - Membership tab: MTD Sales = New memberships sold. MTD Retail Cars = Paid single-wash cars.
+   - The calendar's budget boxes are full-month, so enter each MTD budget × (days in that month) ÷ (the Select Date's day of the month), rounded. Example: through Dec 10 → MTD budget × 31 ÷ 10.
+3. In the built-in browser, open washweather.com/dm (if it asks you to sign in, stop and ask me). Open DMs & Stores to see which DM has which district, then KPIs > Enter or update numbers. For each DM fill in Data through (the Select Date), Total cars, Car count budget, Paid single-wash cars, New memberships sold, Labor hours and Labor hours budget. Click Save KPIs. Skip a DM with no district.
+Rules: only change KPI numbers. If a number can't be found, leave it blank and tell me which.
+4. Tell me each district's car count vs budget, conversion and labor vs budget, and anything unusual.`};
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-daily],[data-copyprompt]");if(!t)return;
   if(t.dataset.copyprompt){try{await navigator.clipboard.writeText(DAILY_PROMPT());$("#cpmsg").textContent="Copied. Paste it into Claude."}catch(err){$("#cpmsg").textContent="Couldn't copy here; the prompt is in your guide."}return}
   S.openK=true;render();const y=ymd(addD(new Date(),-1));document.querySelectorAll('#kform input[name=through_date]').forEach(i=>{i.value=y});
@@ -659,7 +661,7 @@ function newPasswordScreen(name,onSet){
 }
 function accountMenu(liveUser){
   $("#who").textContent=ME.name+(ME.admin?" (admin)":"");
-  $("#who").onclick=()=>{modal("Account",`<p class="full" style="margin:0">Signed in as <b>${esc(ME.name)}</b>${ME.admin?" · can edit everything":ME.dmId?" · can edit your own calendar, focuses, audits and info":" · view only"}</p>${liveUser?`<label class="f full">New password (8+ characters)<input type="password" name="pw" autocomplete="new-password"></label>`:""}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-custom="1" onclick="document.querySelector('#dlg').close()">Customize my view</button><button class="btn ghost" type="button" id="signout">${liveUser?"Sign out":"Switch user"}</button></div>`,
+  $("#who").onclick=()=>{modal("Account",`<p class="full" style="margin:0">Signed in as <b>${esc(ME.name)}</b>${ME.admin?" · can edit everything":ME.dmId?" · can edit your own calendar, focuses, audits and info"+(ME.kpi?", plus the district KPIs":""):" · view only"}</p>${liveUser?`<label class="f full">New password (8+ characters)<input type="password" name="pw" autocomplete="new-password"></label>`:""}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-custom="1" onclick="document.querySelector('#dlg').close()">Customize my view</button><button class="btn ghost" type="button" id="signout">${liveUser?"Sign out":"Switch user"}</button></div>`,
     async d=>{if(!liveUser||!d.pw)return;if(d.pw.length<8)return"Use at least 8 characters.";const{error}=await sb.auth.updateUser({password:d.pw,data:{pw_set:true}});if(error)return error.message},null);
     $("#signout").onclick=async()=>{if(liveUser)await sb.auth.signOut();try{sessionStorage.removeItem("dm-demo-user")}catch(e){}location.reload()}};
 }
