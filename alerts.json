@@ -1,8 +1,42 @@
 {
- "key": "2026-12-12-today",
- "mode": "today",
- "date": "2026-12-12",
- "generated": "2026-12-12T05:09-05:00",
- "groups": [],
+ "key": "2026-12-13-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-13",
+ "generated": "2026-12-12T17:10-05:00",
+ "groups": [
+  {
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
+   "states": [
+    {
+     "state": "FL",
+     "name": "Florida",
+     "districts": [
+      {
+       "name": "Jacksonville North & Beaches",
+       "index": 0,
+       "start": 17,
+       "stores": 1,
+       "of": 6
+      }
+     ]
+    },
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Savannah",
+       "index": 1,
+       "start": 13,
+       "stores": 7,
+       "of": 7
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "failed": []
 }
