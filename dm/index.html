@@ -104,7 +104,7 @@ main{padding:14px max(2vw,12px) 40px}
 .dmh{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:18px 20px;margin-bottom:14px}
 .dmh h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
 .dmh .rg{color:var(--mute);max-width:520px}
-.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:1 1 560px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 480px}
 .tile{background:var(--soft);border-radius:10px;padding:8px 10px}
 .tile span{font-size:12px;color:var(--mute)}.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .focusline{flex-basis:100%;font-size:14px}.focusline span{color:var(--mute)}
@@ -120,7 +120,7 @@ main{padding:14px max(2vw,12px) 40px}
 .cal .d.out{background:var(--soft);opacity:.55}.cal .d.td{background:var(--today)}
 .cal .n{font-size:13px;font-weight:600;color:var(--mute)}.cal .td .n{color:var(--pink)}
 .wk .d{min-height:360px}
-@media(max-width:700px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.cal .d{min-height:84px;padding:3px}.pin{font-size:10.5px;padding:2px 4px}.wk{grid-template-columns:1fr}.wk .h{display:none}.wk .d{min-height:0;border-right:0}}
+@media(max-width:700px){.strip{grid-template-columns:1fr}.cal .d{min-height:84px;padding:3px}.pin{font-size:10.5px;padding:2px 4px}.wk{grid-template-columns:1fr}.wk .h{display:none}.wk .d{min-height:0;border-right:0}}
 /* focuses + audits */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
@@ -198,7 +198,7 @@ const AUD_AREAS=["Lot / Curb Appeal","Entrance & Pay Stations","Tunnel & Equipme
 const DMCOL=["#e5007e","#2f6fdb","#0f9d8a","#e07b00","#7a4cd9","#c0392b","#3c8d2f","#5c6b7a"];
 const DM_SEED=[];
 const STORE_SEED=[];
-const KF=[["revenue","Total Revenue ($)"],["members","Active Members"],["single_rev","Single-Wash Revenue ($)"],["paid_single","Paid Single Washes"],["total_cars","Total Cars"],["free_comp","Free / Comp Cars"],["labor_hours","Labor Hours"],["paid10","Paid $10 Washes"],["paid17","Paid $17 Washes"]];
+const KF=[["paid_single","Paid single-wash cars"],["new_members","New memberships sold"],["labor_hours","Labor hours (actual)"],["labor_budget","Labor hours budget (full month)"]];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -223,7 +223,7 @@ const CFG=window.DM_CONFIG||{};const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON
 const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const TABLES=["dms","stores","visits","focuses","audits","kpis","admins"];
 const DB={dms:[],stores:[],visits:[],focuses:[],audits:[],kpis:[],admins:[]};
-const KEY="dm-tracker-demo-v3";
+const KEY="dm-tracker-demo-v4";
 let memStore=null;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){memStore=JSON.stringify(DB)}}
 async function loadAll(){
@@ -285,53 +285,44 @@ function sample(){
       const wob=x=>x*(1+(z?(r2()*.12-.06):0));
       const cars=Math.round(ns*wob(carsB)*f),ps=Math.round(cars*.34),rpc=wob(rpcB),sr=Math.round(ps*rpc);
       const p1017=Math.round(ps*.8),sh=share+(z?(r2()*.07-.04):0),p10=Math.round(p1017*sh);
-      kpis.push({id:uid(),dm_id:dm.id,month:m,through_date:thru||ymd(new Date(parse(m).getFullYear(),parse(m).getMonth()+1,0)),revenue:sr+Math.round(ns*1950*24.99*f*(z?1+(r2()*.1-.05):1)),members:bm+(z?Math.round(r2()*200-80):0),single_rev:sr,paid_single:ps,total_cars:cars,free_comp:Math.round(cars*wob(freeB)),labor_hours:Math.round(cars/wob(cplhB)),paid10:p10,paid17:p1017-p10});
+      kpis.push({id:uid(),dm_id:dm.id,month:m,through_date:thru||ymd(new Date(parse(m).getFullYear(),parse(m).getMonth()+1,0)),revenue:sr+Math.round(ns*1950*24.99*f*(z?1+(r2()*.1-.05):1)),members:bm+(z?Math.round(r2()*200-80):0),single_rev:sr,paid_single:ps,total_cars:cars,free_comp:Math.round(cars*wob(freeB)),labor_hours:Math.round(cars/wob(cplhB)),paid10:p10,paid17:p1017-p10,new_members:Math.round(ps*(.08+r2()*.07)),labor_budget:Math.round((cars/wob(cplhB))/f*(.95+r2()*.1))});
     });
   });
   return{dms,stores,visits,focuses,audits,kpis,admins};
 }
 
 /* ---------------- KPI calc ---------------- */
-const KDEF=[
- {k:"rev",l:"Revenue",f:money,better:1,pace:true,d:"pct"},
- {k:"mem",l:"Members",f:int,better:1,d:"abs"},
- {k:"rpc",l:"RPC",f:x=>"$"+x.toFixed(2),better:1,d:"money"},
- {k:"free",l:"Free/Comp",f:int,better:-1,pace:true,d:"pct"},
- {k:"cplh",l:"Cars/Lab Hr",f:x=>x.toFixed(1),better:1,d:"dec"},
- {k:"share",l:"$10 Share",f:x=>Math.round(x*100)+"%",better:-1,d:"pts"}];
-function calc(r){
-  if(!r)return null;const n=num;
-  const ps=n(r.paid_single),p10=n(r.paid10),p17=n(r.paid17),hrs=n(r.labor_hours);
-  const days=r.through_date&&r.through_date.slice(0,7)===r.month.slice(0,7)?parse(r.through_date).getDate():dim(r.month);
-  return{rev:n(r.revenue),mem:n(r.members),rpc:ps>0?n(r.single_rev)/ps:null,free:n(r.free_comp),cplh:hrs>0?n(r.total_cars)/hrs:null,share:(p10+p17)>0?p10/(p10+p17):null,
-    frac:days/dim(r.month),thru:r.through_date};
-}
+const fracToday=mk=>{const t=monthKey(new Date());return mk<t?1:mk>t?0:new Date().getDate()/dim(mk)};
+const dataFrac=r=>r&&r.through_date&&r.through_date.slice(0,7)===r.month.slice(0,7)?parse(r.through_date).getDate()/dim(r.month):1;
 function sumRows(rows,mk){
   if(!rows.length)return null;const t={month:mk};KF.forEach(([f])=>{const v=rows.map(r=>num(r[f])).filter(x=>x!=null);t[f]=v.length?v.reduce((a,b)=>a+b,0):null});
   t.through_date=rows.map(r=>r.through_date).filter(Boolean).sort()[0]||null;return t;
 }
 function kpiRow(dmId,mk){return dmId==="ALL"?sumRows(DB.kpis.filter(r=>r.month===mk),mk):DB.kpis.find(r=>r.dm_id===dmId&&r.month===mk)}
-function kpi(dmId,mk){
-  const c=calc(kpiRow(dmId,mk));if(!c)return null;const p=calc(kpiRow(dmId,prevMonthKey(mk)));
-  const out={thru:c.thru,frac:c.frac,items:[]};
-  for(const d of KDEF){
-    const v=c[d.k];let paceV=null,cmp=v;
-    if(d.pace&&v!=null&&c.frac<1&&c.frac>0){paceV=v/c.frac;cmp=paceV}
-    let delta=null,txt="",dir="eq";const pv=p?p[d.k]:null;
-    if(cmp!=null&&pv!=null){
-      if(d.d==="pct"&&pv>0){delta=(cmp/pv-1)*100;txt=Math.abs(delta).toFixed(1)+"%"}
-      else if(d.d==="abs"){delta=cmp-pv;txt=int(Math.abs(delta))}
-      else if(d.d==="money"){delta=cmp-pv;txt="$"+Math.abs(delta).toFixed(2)}
-      else if(d.d==="dec"){delta=cmp-pv;txt=Math.abs(delta).toFixed(1)}
-      else if(d.d==="pts"){delta=(cmp-pv)*100;txt=Math.abs(delta).toFixed(1)+" pts"}
-      const tiny=d.d==="pct"?Math.abs(delta)<.5:d.d==="pts"?Math.abs(delta)<.5:Math.abs(delta)<(d.d==="abs"?1:d.d==="money"?.01:.05);
-      dir=tiny?"eq":(delta*d.better>0?"up":"dn");
-    }
-    out.items.push({...d,v,paceV,delta,txt,dir,arrow:delta==null?"":delta>0?"▲":delta<0?"▼":"■"});
-  }
-  return out;
+function auditsFor(dmId,mk){
+  const all=dmId==="ALL",goal=all?DB.stores.filter(s=>s.dm_id&&dmById(s.dm_id)).length:storesOf(dmId).length;
+  const done=new Set(DB.audits.filter(a=>(all||a.dm_id===dmId)&&a.date&&a.date.slice(0,7)===mk.slice(0,7)).map(a=>a.dm_id+"|"+lc(a.store))).size;
+  return{done,goal};
 }
-const chip=(it,cls="chip")=>it.delta==null?"":`<span class="${cls} ${it.dir}">${it.arrow} ${esc(it.txt)}</span>`;
+const conv=r=>r&&num(r.paid_single)>0&&num(r.new_members)!=null?num(r.new_members)/num(r.paid_single):null;
+function kpi(dmId,mk){
+  const r=kpiRow(dmId,mk),p=kpiRow(dmId,prevMonthKey(mk)),items=[];
+  const c=conv(r),pc=conv(p);
+  if(c!=null){let d=pc!=null?(c-pc)*100:null;items.push({l:"Conversion",val:(c*100).toFixed(1)+"%",sub:`${int(num(r.new_members))} of ${int(num(r.paid_single))} cars`,
+    dir:d==null?"eq":Math.abs(d)<.1?"eq":d>0?"up":"dn",txt:d==null?"":Math.abs(d).toFixed(1)+" pts",arrow:d==null?"":d>0?"▲":d<0?"▼":"■"})}
+  else items.push({l:"Conversion",val:"—",sub:"No numbers yet",dir:"eq",txt:""});
+  const hrs=r?num(r.labor_hours):null,bud=r?num(r.labor_budget):null;
+  if(hrs!=null&&bud>0){const f=dataFrac(r),exp=bud*f,v=hrs/exp-1;
+    items.push({l:"Labor vs budget",val:(Math.abs(v)<.005?"On budget":(v>0?"+":"−")+Math.abs(v*100).toFixed(1)+"%"),sub:`${int(hrs)} of ${int(exp)} hrs${f<1?" to date":""}`,
+      dir:Math.abs(v)<.01?"eq":v>0?"dn":"up",txt:v>0?"over":"under",arrow:v>0?"▲":"▼"})}
+  else items.push({l:"Labor vs budget",val:"—",sub:hrs!=null?"Add the budget":"No numbers yet",dir:"eq",txt:""});
+  const au=auditsFor(dmId,mk);
+  if(au.goal){const exp=Math.floor(au.goal*fracToday(mk)),st=au.done>=au.goal?"up":au.done>=exp?"eq":"dn";
+    items.push({l:"Audits",val:`${au.done} of ${au.goal}`,sub:"stores audited this month",dir:st,txt:st==="up"?"done":st==="eq"?"on pace":"behind",arrow:st==="up"?"✓":st==="eq"?"●":"▼"})}
+  else items.push({l:"Audits",val:"—",sub:"No stores assigned",dir:"eq",txt:""});
+  return{thru:r?r.through_date:null,has:!!r,items};
+}
+const chip=(it,cls="chip")=>it.txt?`<span class="${cls} ${it.dir}">${it.arrow||""} ${esc(it.txt)}</span>`:"";
 
 /* ---------------- state ---------------- */
 const S={page:"cal",view:"month",dm:null,tab:"cal",cur:new Date()};
@@ -365,11 +356,11 @@ function pin(v,big){
 }
 function dmCard(dm,mk){
   const k=kpi(dm.id,mk);
-  return`<button class="dmc" style="--c:${esc(dm.color||"#999")}" data-dm="${dm.slot}"><div class="nm">${esc(dm.name||"DM "+dm.slot)}${meTag(dm)}</div><div class="rg">${esc(dm.region||"")}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}</div>${k?`<div class="kg">${k.items.map(it=>`<div>${it.l}<b>${esc(it.v==null?"—":it.f(it.v))}</b>${chip(it,"dl")}</div>`).join("")}</div><div class="thru">Thru ${esc(fmtD(k.thru))}${k.frac<1?" · vs last month at pace":""}</div>`:`<div class="thru">No KPIs for this month yet</div>`}</button>`;
+  return`<button class="dmc" style="--c:${esc(dm.color||"#999")}" data-dm="${dm.slot}"><div class="nm">${esc(dm.name||"DM "+dm.slot)}${meTag(dm)}</div><div class="rg">${esc(dm.region||"")}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}</div><div class="kg">${k.items.map(it=>`<div>${it.l}<b>${esc(it.val)}</b>${chip(it,"dl")}</div>`).join("")}</div>${k.thru?`<div class="thru">Data thru ${esc(fmtD(k.thru))}</div>`:""}</button>`;
 }
 function boardPage(){
   const ds=days(),wk=S.view==="week",mk=monthKey(wk?mon(S.cur):S.cur),cw=wk?"210px":"112px";
-  let h=`<div class="grid" style="grid-template-columns:var(--nc) repeat(${ds.length},${cw})"><div class="corner">District Manager<br>KPIs: ${esc(parse(mk).toLocaleDateString("en-US",{month:"long"}))} · <span style="color:var(--good)">green</span> = better than last month</div>`;
+  let h=`<div class="grid" style="grid-template-columns:var(--nc) repeat(${ds.length},${cw})"><div class="corner">District Manager<br>${esc(parse(mk).toLocaleDateString("en-US",{month:"long"}))}: conversion, labor vs budget, audits · <span style="color:var(--good)">green</span> = good</div>`;
   ds.forEach(d=>{const s=ymd(d),we=d.getDay()===0||d.getDay()===6;h+=`<div class="hd${we?" we":""}${s===TODAY?" td":""}">${d.toLocaleDateString("en-US",{weekday:"short"})}<b>${wk?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):d.getDate()}</b></div>`});
   for(const dm of sortedDms()){h+=dmCard(dm,mk);const ed=canEdit(dm.id);
     ds.forEach(d=>{const s=ymd(d),vs=visitsOn(dm.id,s),we=d.getDay()===0||d.getDay()===6,lim=wk?9:3;
@@ -380,7 +371,7 @@ function dmPage(dm){
   if(!dm)return`<div class="empty">DM not found.</div>`;
   const mk=monthKey(S.view==="week"&&S.tab==="cal"?mon(S.cur):S.cur),k=kpi(dm.id,mk),ed=canEdit(dm.id);
   let h=`<button class="back" data-go=""><span>←</span>All DMs</button><div class="dmh" style="--c:${esc(dm.color)}"><div><h1>${esc(dm.name)}${meTag(dm)}</h1><div class="rg">${esc(dm.region)} · ${esc(storesOf(dm.id).map(s=>s.name).join(", ")||"No stores assigned yet")}</div></div>`;
-  h+=k?`<div class="strip">${k.items.map(it=>`<div class="tile"><span>${it.l}</span><b>${esc(it.v==null?"—":it.f(it.v))}</b>${chip(it)}${it.paceV!=null?`<span class="pace">Pace ${esc(it.f(it.paceV))}</span>`:""}</div>`).join("")}</div>`:`<div class="strip"><div class="tile" style="grid-column:1/-1"><span>No KPIs for this month yet</span></div></div>`;
+  h+=`<div class="strip">${k.items.map(it=>`<div class="tile"><span>${it.l}</span><b>${esc(it.val)}</b>${chip(it)}<span class="pace">${esc(it.sub)}</span></div>`).join("")}</div>`;
   h+=`<div class="focusline"><span>This month's focus:</span> ${esc(dm.month_focus||"—")}</div></div>`;
   const tb=[["cal","Calendar"],["focus","Focuses"],["audit","Site Audits"]];
   const addLbl={cal:"+ Visit",focus:"+ Focus",audit:"+ Audit"}[S.tab];
@@ -419,21 +410,20 @@ function auditList(dm){
     return`<tr class="click" data-audit="${esc(a.id)}"><td>${esc(fmtD(a.date))}</td><td>${esc(a.store)}<br><small style="color:var(--mute)">${esc(a.audit_type||"")}</small></td><td class="num"><span class="score ${p!=null&&p>=.8?"pass":"fail"}">${p==null?"—":Math.round(p*100)+"%"}</span></td><td>${esc(a.issues||"—")}</td><td>${a.followup_status?`${esc(a.followup_status)}${a.due_date?` · due ${esc(fmtD(a.due_date))}`:""}${late?' <b class="fail">late</b>':""}`:"—"}</td></tr>`}).join("")}</tbody></table><p class="note">80%+ = pass. Tap a row to open the full audit.</p>`;
 }
 function kpiPage(){
-  const mk=monthKey(S.cur),tot=kpi("ALL",mk);
-  const frac=tot?tot.frac:1,pm=parse(prevMonthKey(mk)).toLocaleDateString("en-US",{month:"long"});
+  const mk=monthKey(S.cur),pm=parse(prevMonthKey(mk)).toLocaleDateString("en-US",{month:"long"}),tot=kpiRow("ALL",mk);
   let h=`<h2 style="margin:4px 0">District KPIs: ${esc(parse(mk).toLocaleDateString("en-US",{month:"long",year:"numeric"}))}</h2>`;
-  h+=`<div class="keyline"><span><span class="chip up">▲ green</span> better than ${esc(pm)}</span><span><span class="chip dn">▼ red</span> worse</span><span>Revenue and Free/Comp are compared at month-end pace${tot&&frac<1?` (${Math.round(frac*100)}% of the month in)`:""}.</span><span>$10 Share and Free/Comp: lower is better.</span></div>`;
-  if(tot)h+=`<div class="bar" title="Share of month in the data"><i style="width:${Math.round(frac*100)}%"></i></div><p class="note">Data through ${esc(fmtD(tot.thru))}. Use ‹ › at the top to change month.</p>`;
-  const row=(name,sub,color,k,cls="")=>`<tr class="${cls}"><td><div class="who"><i style="background:${color}"></i><div><b>${esc(name)}</b><br><small style="color:var(--mute)">${esc(sub)}</small></div></div></td>${k?k.items.map(it=>`<td class="num"><span class="v">${esc(it.v==null?"—":it.f(it.v))}</span><br>${chip(it)}${it.paceV!=null?`<span class="pace">pace ${esc(it.f(it.paceV))}</span>`:""}</td>`).join(""):`<td colspan="6" style="color:var(--mute)">No numbers yet</td>`}</tr>`;
-  h+=`<div class="scroll"><table class="sb"><thead><tr><th>District</th>${KDEF.map(d=>`<th class="num">${d.l}</th>`).join("")}</tr></thead><tbody>`;
-  for(const dm of sortedDms())h+=row(dm.name,`${dm.region} · ${storesOf(dm.id).length} stores`,dm.color,kpi(dm.id,mk));
-  h+=row("East Coast total",`${DB.stores.length} stores`,"#15171c",tot,"tot")+`</tbody></table></div>`;
+  h+=`<div class="keyline"><span><b>Conversion</b> = new memberships ÷ paid single-wash cars; <span class="chip up">▲ green</span> = higher than ${esc(pm)}</span><span><b>Labor</b> = actual hours vs budget, prorated to the data date; under = green</span><span><b>Audits</b> = stores audited this month vs stores in the district</span></div>`;
+  if(tot&&tot.through_date)h+=`<p class="note">Data through ${esc(fmtD(tot.through_date))}. Use ‹ › at the top to change month.</p>`;
+  const row=(name,sub,color,k,cls="")=>`<tr class="${cls}"><td><div class="who"><i style="background:${color}"></i><div><b>${esc(name)}</b><br><small style="color:var(--mute)">${esc(sub)}</small></div></div></td>${k.items.map(it=>`<td class="num"><span class="v">${esc(it.val)}</span><br>${chip(it)}<span class="pace">${esc(it.sub)}</span></td>`).join("")}</tr>`;
+  h+=`<div class="scroll"><table class="sb"><thead><tr><th>District</th><th class="num">Conversion</th><th class="num">Labor vs budget</th><th class="num">Audits</th></tr></thead><tbody>`;
+  for(const dm of sortedDms())h+=row(dm.name,`${dm.region}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}`,dm.color,kpi(dm.id,mk));
+  h+=row("East Coast total",`${DB.stores.length} stores`,"#15171c",kpi("ALL",mk),"tot")+`</tbody></table></div>`;
   if(ME.admin){
-    h+=`<details class="card" style="margin-top:16px"><summary><b>Enter or update numbers</b> <span class="note">(Taylor)</span></summary><p class="note">Raw totals for all of each DM's stores combined. RPC, Cars per Labor Hour and $10 Share calculate. No $ signs or commas needed.</p><form id="kform"><div class="scroll"><table><thead><tr><th>DM</th><th>Data through</th>${KF.map(([,l])=>`<th class="num">${l}</th>`).join("")}</tr></thead><tbody>`;
+    h+=`<details class="card" style="margin-top:16px"><summary><b>Enter or update numbers</b> <span class="note">(Taylor)</span></summary><p class="note">Totals for all of each DM's stores combined, from the 1st of the month through "Data through." The labor budget is the full month's budgeted hours; the app prorates it. No commas needed.</p><form id="kform"><div class="scroll"><table><thead><tr><th>DM</th><th>Data through</th>${KF.map(([,l])=>`<th class="num">${l}</th>`).join("")}</tr></thead><tbody>`;
     for(const dm of sortedDms()){const r=DB.kpis.find(x=>x.dm_id===dm.id&&x.month===mk)||{};
       h+=`<tr data-kdm="${dm.id}"><td><b>${esc(dm.name)}</b><br><small style="color:var(--mute)">${esc(dm.region)}</small></td><td><input class="kin" type="date" name="through_date" value="${esc(r.through_date||"")}" style="text-align:left"></td>${KF.map(([f])=>`<td><input class="kin" inputmode="decimal" name="${f}" value="${esc(r[f]??"")}"></td>`).join("")}</tr>`}
     h+=`</tbody></table></div><div style="display:flex;gap:8px;margin:12px 0;align-items:center"><button class="btn" type="submit">Save KPIs</button><span id="kmsg" class="note"></span></div></form>`;
-    h+=`<details><summary><b>Paste from a spreadsheet</b></summary><p class="note">One line per DM, comma or tab separated: DM name or number, data through (YYYY-MM-DD), ${KF.map(x=>x[1]).join(", ")}. Click Fill table, check it, then Save KPIs.</p><label class="f"><textarea id="kpaste" placeholder="Ron, 2026-12-09, 177043, 11432, 66500, 4527, 14210, 426, 1450, 1390, 2230"></textarea></label><p><button class="ib" id="kfill" type="button">Fill table</button> <span id="kpmsg" class="note"></span></p></details></details>`;
+    h+=`<details><summary><b>Paste from a spreadsheet</b></summary><p class="note">One line per DM, comma or tab separated: DM name or number, data through (YYYY-MM-DD), ${KF.map(x=>x[1]).join(", ")}. Click Fill table, check it, then Save KPIs.</p><label class="f"><textarea id="kpaste" placeholder="Ron Smallwood, 2026-12-10, 4527, 512, 1450, 4400"></textarea></label><p><button class="ib" id="kfill" type="button">Fill table</button> <span id="kpmsg" class="note"></span></p></details></details>`;
   }
   return h;
 }
