@@ -245,6 +245,18 @@ async function del(t,id){
   DB[t]=DB[t].filter(r=>r.id!==id);if(!LIVE)saveLocal();
 }
 
+/* ---------------- personal view settings ---------------- */
+const PDEF={kpis:["conv","labor","audits"],weekends:true,legend:true,banner:true,start:"cal",view:"month",hide:[],seenTour:false};
+let P={...PDEF};
+async function loadPrefs(){
+  if(LIVE){const{data}=await sb.from("prefs").select("data").eq("email",ME.email).maybeSingle();P={...PDEF,...((data&&data.data)||{})}}
+  else{try{P={...PDEF,...JSON.parse(localStorage.getItem("dm-prefs-"+ME.email)||"{}")}}catch(e){P={...PDEF}}}
+}
+async function savePrefs(){
+  if(LIVE){const{error}=await sb.from("prefs").upsert({email:ME.email,data:P});if(error)return"Couldn't save your view: "+error.message}
+  else{try{localStorage.setItem("dm-prefs-"+ME.email,JSON.stringify(P))}catch(e){}}
+}
+
 /* ---------------- who is signed in ---------------- */
 const ME={email:"",name:"",admin:false,dmId:null};
 function setMe(email){
@@ -323,7 +335,8 @@ function kpi(dmId,mk){
   if(au.goal){const exp=Math.floor(au.goal*fracToday(mk)),st=au.done>=au.goal?"up":au.done>=exp?"eq":"dn";
     items.push({l:"Audits",val:`${au.done} of ${au.goal}`,sub:"stores audited this month",dir:st,txt:st==="up"?"done":st==="eq"?"on pace":"behind",arrow:st==="up"?"✓":st==="eq"?"●":"▼"})}
   else items.push({l:"Audits",val:"—",sub:"No stores assigned",dir:"eq",txt:""});
-  return{thru:r?r.through_date:null,has:!!r,items};
+  const key={"Conversion":"conv","Labor vs budget":"labor","Audits":"audits"};
+  return{thru:r?r.through_date:null,has:!!r,items:items.filter(it=>P.kpis.includes(key[it.l]))};
 }
 const chip=(it,cls="chip")=>it.txt?`<span class="${cls} ${it.dir}">${it.arrow||""} ${esc(it.txt)}</span>`:"";
 
@@ -350,7 +363,7 @@ function render(){
 }
 function weekLabel(){const a=mon(S.cur),b=addD(a,6);return`${a.toLocaleDateString("en-US",{month:"short",day:"numeric"})} – ${b.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}`}
 function days(){if(S.view==="week"){const a=mon(S.cur);return[...Array(7)].map((_,i)=>addD(a,i))}const a=new Date(S.cur.getFullYear(),S.cur.getMonth(),1),n=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,0).getDate();return[...Array(n)].map((_,i)=>addD(a,i))}
-const legend=()=>`<div class="legend">${TYPES.map(([t,c])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
+const legend=()=>!P.legend?"":`<div class="legend">${TYPES.map(([t,c])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
 const visitsOn=(dmId,ds)=>DB.visits.filter(v=>v.dm_id===dmId&&v.date===ds).sort((a,b)=>(a.start_time||"").localeCompare(b.start_time||""));
 const meTag=dm=>ME.dmId===dm.id?`<span class="me">You</span>`:"";
 function pin(v,big){
@@ -363,14 +376,15 @@ function dmCard(dm,mk){
   return`<button class="dmc" style="--c:${esc(dm.color||"#999")}" data-dm="${dm.slot}"><div class="nm">${esc(dm.name||"DM "+dm.slot)}${meTag(dm)}</div><div class="rg">${esc(dm.region||"")}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}</div><div class="kg">${k.items.map(it=>`<div>${it.l}<b>${esc(it.val)}</b>${chip(it,"dl")}</div>`).join("")}</div>${k.thru?`<div class="thru">Data thru ${esc(fmtD(k.thru))}</div>`:""}</button>`;
 }
 function boardPage(){
-  const ds=days(),wk=S.view==="week",mk=monthKey(wk?mon(S.cur):S.cur),cw=wk?"210px":"112px";
+  const ds=days().filter(d=>P.weekends||(d.getDay()!==0&&d.getDay()!==6)),wk=S.view==="week",mk=monthKey(wk?mon(S.cur):S.cur),cw=wk?"210px":"112px";
   let h=`<div class="grid" style="grid-template-columns:var(--nc) repeat(${ds.length},${cw})"><div class="corner">District Manager<br>${esc(parse(mk).toLocaleDateString("en-US",{month:"long"}))}: conversion, labor vs budget, audits · <span style="color:var(--good)">green</span> = good</div>`;
   ds.forEach(d=>{const s=ymd(d),we=d.getDay()===0||d.getDay()===6;h+=`<div class="hd${we?" we":""}${s===TODAY?" td":""}">${d.toLocaleDateString("en-US",{weekday:"short"})}<b>${wk?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):d.getDate()}</b></div>`});
-  for(const dm of sortedDms()){h+=dmCard(dm,mk);const ed=canEdit(dm.id);
+  for(const dm of sortedDms().filter(d=>!P.hide.includes(d.id))){h+=dmCard(dm,mk);const ed=canEdit(dm.id);
     ds.forEach(d=>{const s=ymd(d),vs=visitsOn(dm.id,s),we=d.getDay()===0||d.getDay()===6,lim=wk?9:3;
       h+=`<div class="cell${we?" we":""}${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}>${vs.slice(0,lim).map(v=>pin(v,wk)).join("")}${vs.length>lim?`<span class="more">+${vs.length-lim} more</span>`:""}</div>`})}
-  const op=ME.admin?openSupport().length:0;
-  return (op?`<div class="supbar">${op} support request${op===1?"":"s"} from your DMs waiting on you <button class="btn" data-go="support">Open Support</button></div>`:"")+legend()+`<div class="board">${h}</div></div><p class="note">Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
+  const op=ME.admin&&P.banner?openSupport().length:0;
+  const tour=ME.admin&&!P.seenTour?`<div class="card" style="margin-bottom:12px;border-color:var(--pink)"><h3>Welcome, ${esc(ME.name.split(" ")[0])}. Your dashboard has a few extras</h3><ul style="margin:6px 0 10px;padding-left:20px;line-height:1.6"><li><b>Support</b> tab: every "Support needed from Taylor" request from your DMs. Reply, then mark it resolved.</li><li><b>KPIs</b> tab: enter or paste each district\'s numbers under "Enter or update numbers" (or let Claude do it; see your guide).</li><li><b>DMs &amp; Stores</b>: assign each Florida and PA district to its DM with one dropdown, move stores, edit any DM.</li><li><b>Edit anything</b>: you can add or change visits, focuses and audits for every DM, not just view them.</li><li><b>Customize my view</b> (under your name, top right): choose which KPIs show, hide weekends or DMs, pick your start page.</li></ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-custom="1">Customize my view</button><button class="ib" data-tourdone="1">Got it</button></div></div>`:"";
+  return tour+(op?`<div class="supbar">${op} support request${op===1?"":"s"} from your DMs waiting on you <button class="btn" data-go="support">Open Support</button></div>`:"")+legend()+`<div class="board">${h}</div></div><p class="note">${P.hide.length?`${P.hide.length} DM${P.hide.length>1?"s":""} hidden in your view. `:""}Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
 }
 function dmPage(dm){
   if(!dm)return`<div class="empty">DM not found.</div>`;
@@ -459,6 +473,23 @@ function supportPage(){
   ${open.length?`<div class="cards">${open.map(card).join("")}</div>`:`<div class="empty">Nothing waiting on you right now.</div>`}
   ${done.length?`<details style="margin-top:16px"><summary><b>Resolved (${done.length})</b></summary><div class="cards" style="margin-top:10px">${done.map(card).join("")}</div></details>`:""}`;
 }
+
+function customize(){
+  const ck=(n,v,l,on)=>`<label style="display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0"><input type="checkbox" data-pk="${n}" value="${esc(v)}"${on?" checked":""} style="width:20px;height:20px">${l}</label>`;
+  modal("Customize my view",`<div class="full"><b>KPIs on each DM's card</b>${ck("kpis","conv","Conversion",P.kpis.includes("conv"))}${ck("kpis","labor","Labor vs budget",P.kpis.includes("labor"))}${ck("kpis","audits","Audits done vs goal",P.kpis.includes("audits"))}</div>
+  <div class="full"><b>Calendar</b>${ck("weekends","1","Show Saturday and Sunday",P.weekends)}${ck("legend","1","Show the visit-type color key",P.legend)}${ME.admin?ck("banner","1","Show the support-requests banner on my calendar",P.banner):""}</div>
+  <label class="f">Start on<select data-pk="start">${[["cal","Calendar"],["kpi","KPIs"],...(ME.admin?[["support","Support"]]:[]),["dms","DMs & Stores"]].map(([v,l])=>`<option value="${v}"${P.start===v?" selected":""}>${l}</option>`).join("")}</select></label>
+  <label class="f">Calendar opens in<select data-pk="view"><option value="month"${P.view==="month"?" selected":""}>Month</option><option value="week"${P.view==="week"?" selected":""}>Week</option></select></label>
+  <div class="full"><b>DMs on my calendar</b><div style="columns:2">${sortedDms().map(d=>ck("show",d.id,esc(d.name),!P.hide.includes(d.id))).join("")}</div></div>
+  <p class="note full">Saved to your account, so it follows you to your phone and other computers. Only changes what you see.</p>`,
+  async()=>{const b=$("#dbody"),c=n=>[...b.querySelectorAll(`[data-pk="${n}"]:checked`)].map(x=>x.value);
+    P.kpis=c("kpis");P.weekends=!!c("weekends").length;P.legend=!!c("legend").length;if(ME.admin)P.banner=!!c("banner").length;
+    P.start=b.querySelector('[data-pk="start"]').value;P.view=b.querySelector('[data-pk="view"]').value;S.view=P.view;
+    const show=c("show");P.hide=sortedDms().map(d=>d.id).filter(id=>!show.includes(id));P.seenTour=true;return savePrefs()},null);
+}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-custom],[data-tourdone]");if(!t)return;
+  if(t.dataset.custom){customize();return}
+  P.seenTour=true;await savePrefs();render()});
 
 /* ---------------- forms ---------------- */
 const F=(name,label,val,type="text",full=false,opts=null)=>{
@@ -574,14 +605,14 @@ function newPasswordScreen(name,onSet){
 }
 function accountMenu(liveUser){
   $("#who").textContent=ME.name+(ME.admin?" (admin)":"");
-  $("#who").onclick=()=>{modal("Account",`<p class="full" style="margin:0">Signed in as <b>${esc(ME.name)}</b>${ME.admin?" · can edit everything":ME.dmId?" · can edit your own calendar, focuses, audits and info":" · view only"}</p>${liveUser?`<label class="f full">New password (8+ characters)<input type="password" name="pw" autocomplete="new-password"></label>`:""}<div class="full"><button class="btn ghost" type="button" id="signout">${liveUser?"Sign out":"Switch user"}</button></div>`,
+  $("#who").onclick=()=>{modal("Account",`<p class="full" style="margin:0">Signed in as <b>${esc(ME.name)}</b>${ME.admin?" · can edit everything":ME.dmId?" · can edit your own calendar, focuses, audits and info":" · view only"}</p>${liveUser?`<label class="f full">New password (8+ characters)<input type="password" name="pw" autocomplete="new-password"></label>`:""}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-custom="1" onclick="document.querySelector('#dlg').close()">Customize my view</button><button class="btn ghost" type="button" id="signout">${liveUser?"Sign out":"Switch user"}</button></div>`,
     async d=>{if(!liveUser||!d.pw)return;if(d.pw.length<8)return"Use at least 8 characters.";const{error}=await sb.auth.updateUser({password:d.pw,data:{pw_set:true}});if(error)return error.message},null);
     $("#signout").onclick=async()=>{if(liveUser)await sb.auth.signOut();try{sessionStorage.removeItem("dm-demo-user")}catch(e){}location.reload()}};
 }
 async function boot(){
   if(!LIVE){$("#demo").hidden=false;await loadAll();
     let saved=null;try{saved=sessionStorage.getItem("dm-demo-user")}catch(e){}
-    const begin=email=>{setMe(email);document.querySelector(".top").hidden=false;accountMenu(false);readHash();render()};
+    const begin=async email=>{setMe(email);await loadPrefs();S.view=P.view;document.querySelector(".top").hidden=false;accountMenu(false);if(!location.hash&&P.start!=="cal")location.hash={kpi:"kpis",dms:"dms",support:"support"}[P.start];readHash();render()};
     const setList=()=>{try{return JSON.parse(localStorage.getItem("dm-demo-pwset")||"[]")}catch(e){return[]}};
     const start=email=>{if(setList().includes(email)){begin(email);return}setMe(email);
       newPasswordScreen(ME.name,async()=>{try{localStorage.setItem("dm-demo-pwset",JSON.stringify([...setList(),email]))}catch(e){}begin(email)})};
@@ -598,7 +629,7 @@ async function boot(){
     newPasswordScreen(user.email,async pw=>{const{error}=await sb.auth.updateUser({password:pw,data:{pw_set:true}});
       if(error)return /different/i.test(error.message)?"Pick a password different from the temporary one.":error.message;location.reload()});return}
   try{await loadAll()}catch(e){$("#main").innerHTML=`<div class="empty">Couldn't load data: ${esc(e.message)}</div>`;return}
-  setMe(user.email);accountMenu(true);readHash();render();
+  setMe(user.email);await loadPrefs();S.view=P.view;accountMenu(true);if(!location.hash&&P.start!=="cal")location.hash={kpi:"kpis",dms:"dms",support:"support"}[P.start];readHash();render();
   window.addEventListener("focus",async()=>{if($("#dlg").open)return;try{await loadAll();setMe(data.session.user.email);render()}catch(e){}});
 }
 boot();
