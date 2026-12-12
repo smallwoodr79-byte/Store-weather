@@ -55,13 +55,16 @@ main{padding:14px max(2vw,12px) 40px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:0 0 10px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:20px;background:var(--pink);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}.badge:empty{display:none}
+.supbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pinkSoft);border:1px solid var(--pink);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.sup{border-left:5px solid var(--c)}.sup .ask{background:var(--pinkSoft);border-radius:9px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}.reply{background:var(--soft);border-radius:9px;padding:8px 10px;margin-top:8px;white-space:pre-wrap}
 .me{font-size:11px;font-weight:700;background:var(--pink);color:#fff;border-radius:20px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 </style>
 <header class="top">
   <div class="brand"><i></i>East Coast DM Calendar</div>
   <div class="datebar"><button class="ib" id="prev" aria-label="Previous">‹</button><b id="label"></b><button class="ib" id="next" aria-label="Next">›</button><button class="ib" id="today">Today</button></div>
   <div class="seg" id="seg"><button data-v="month">Month</button><button data-v="week">Week</button></div>
-  <nav class="nav" id="nav"><button data-p="cal">Calendar</button><button data-p="kpi">KPIs</button><button data-p="dms">DMs &amp; Stores</button></nav>
+  <nav class="nav" id="nav"><button data-p="cal">Calendar</button><button data-p="kpi">KPIs</button><button data-p="dms">DMs &amp; Stores</button><button data-p="support" id="supnav" hidden>Support <span class="badge" id="supct"></span></button></nav>
   <button class="ib" id="who" title="Account"></button>
 </header>
 <div class="demo" id="demo" hidden>Demo mode: no database connected.</div>
@@ -223,7 +226,7 @@ const CFG=window.DM_CONFIG||{};const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON
 const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const TABLES=["dms","stores","visits","focuses","audits","kpis","admins"];
 const DB={dms:[],stores:[],visits:[],focuses:[],audits:[],kpis:[],admins:[]};
-const KEY="dm-tracker-demo-v4";
+const KEY="dm-tracker-demo-v5";
 let memStore=null;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){memStore=JSON.stringify(DB)}}
 async function loadAll(){
@@ -276,7 +279,7 @@ function sample(){
           audits.push({id:uid(),dm_id:dm.id,date,store,audit_type:"Full Audit",scores:sc,went_well:pick(["Tunnel clean; strong greeting.","Lot spotless; team in uniform.","Great upsell attempts at pay station."]),issues:p<.9?pick(["Vac trash overflowing; men's room out of towels.","2 loaders without badges; chemical room cluttered.","Weeds at entrance; pay station screen dirty."]):"",actions:p<.9?"Add to hourly checklist; GM re-checks daily until next audit.":"",owner:p<.9?"GM":"",due_date:p<.9?ymd(addD(parse(date),7)):null,followup_status:p<.9?(ymd(addD(parse(date),7))<TODAY?"Closed":"Open"):""})}}}
     }
     const fs=i===0?[FB[0],FB[2],FB[3]]:[FB[(i+1)%5],FB[(i+3)%5]];
-    fs.forEach((f,j)=>focuses.push({id:uid(),dm_id:dm.id,area:f[0],title:f[1],situation:f[2],action_plan:f[3],priority:j?"Medium":"High",status:j===2?"Not Started":"In Progress",target_date:ymd(addD(base,j===1?18:45)),updates:j<2?`${fmtD(ymd(addD(base,3)))} – Kickoff with GMs; tracking started.`:"",support_needed:j===0?"Approval on incentive budget":""}));
+    fs.forEach((f,j)=>focuses.push({id:uid(),dm_id:dm.id,area:f[0],title:f[1],situation:f[2],action_plan:f[3],priority:j?"Medium":"High",status:j===2?"Not Started":"In Progress",target_date:ymd(addD(base,j===1?18:45)),updates:j<2?`${fmtD(ymd(addD(base,3)))} – Kickoff with GMs; tracking started.`:"",support_needed:j===0?["Approval on incentive budget","Budget for an open-interview day","Help with Indeed job ads","Sign-off on the weekend closing checklist"][i%4]:"",support_reply:"",support_resolved:false}));
     dm.month_focus=fs[0][1];
     const ns=Math.min(st.length,7)||6;const r2=()=>rnd();
     const bm=ns*(1750+Math.floor(r2()*600)),share=.3+r2()*.15,rpcB=13.2+r2()*3.2,cplhB=7.5+r2()*3,freeB=.02+r2()*.025,carsB=8200+r2()*2300;
@@ -327,7 +330,7 @@ const chip=(it,cls="chip")=>it.txt?`<span class="${cls} ${it.dir}">${it.arrow||"
 /* ---------------- state ---------------- */
 const S={page:"cal",view:"month",dm:null,tab:"cal",cur:new Date()};
 function readHash(){const h=location.hash.slice(1);const m=h.match(/^dm-(\d+)$/);S.dm=null;
-  if(m){const d=DB.dms.find(x=>x.slot==m[1]);if(d){S.dm=d.id;S.page="cal"}}else if(h==="kpis")S.page="kpi";else if(h==="dms")S.page="dms";else S.page="cal"}
+  if(m){const d=DB.dms.find(x=>x.slot==m[1]);if(d){S.dm=d.id;S.page="cal"}}else if(h==="kpis")S.page="kpi";else if(h==="dms")S.page="dms";else if(h==="support")S.page="support";else S.page="cal"}
 function go(hash){if(location.hash.slice(1)===hash){readHash();render()}else location.hash=hash}
 const dmById=id=>DB.dms.find(d=>d.id===id);
 const sortedDms=()=>[...DB.dms].sort((a,b)=>a.slot-b.slot);
@@ -341,7 +344,8 @@ function render(){
   $("#seg").hidden=!calLike;
   $("#label").textContent=S.view==="week"&&calLike?weekLabel():S.cur.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const m=$("#main");
-  if(S.page==="kpi")m.innerHTML=kpiPage();else if(S.page==="dms")m.innerHTML=dmsPage();
+  const open=openSupport();$("#supnav").hidden=!ME.admin;$("#supct").textContent=open.length||"";
+  if(S.page==="support"&&ME.admin)m.innerHTML=supportPage();else if(S.page==="kpi")m.innerHTML=kpiPage();else if(S.page==="dms")m.innerHTML=dmsPage();
   else if(S.dm)m.innerHTML=dmPage(dmById(S.dm));else m.innerHTML=boardPage();
 }
 function weekLabel(){const a=mon(S.cur),b=addD(a,6);return`${a.toLocaleDateString("en-US",{month:"short",day:"numeric"})} – ${b.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}`}
@@ -365,7 +369,8 @@ function boardPage(){
   for(const dm of sortedDms()){h+=dmCard(dm,mk);const ed=canEdit(dm.id);
     ds.forEach(d=>{const s=ymd(d),vs=visitsOn(dm.id,s),we=d.getDay()===0||d.getDay()===6,lim=wk?9:3;
       h+=`<div class="cell${we?" we":""}${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}>${vs.slice(0,lim).map(v=>pin(v,wk)).join("")}${vs.length>lim?`<span class="more">+${vs.length-lim} more</span>`:""}</div>`})}
-  return legend()+`<div class="board">${h}</div></div><p class="note">Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
+  const op=ME.admin?openSupport().length:0;
+  return (op?`<div class="supbar">${op} support request${op===1?"":"s"} from your DMs waiting on you <button class="btn" data-go="support">Open Support</button></div>`:"")+legend()+`<div class="board">${h}</div></div><p class="note">Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
 }
 function dmPage(dm){
   if(!dm)return`<div class="empty">DM not found.</div>`;
@@ -399,7 +404,7 @@ function focusList(dm,ed){
   if(!fs.length)return`<div class="empty">No focuses yet.${ed?" Add one with + Focus.":""}</div>`;
   return`<div class="cards">${fs.map(f=>{const left=f.target_date&&f.status!=="Complete"?Math.round((parse(f.target_date)-parse(TODAY))/864e5):null;
     return`<div class="card"><h3>${esc(f.title)}</h3><div class="tags"><span class="tag${f.priority==="High"?" hi":""}">${esc(f.priority||"")}</span><span class="tag${f.status==="Complete"?" done":""}">${esc(f.status||"")}</span><span class="tag">${esc(f.area||"")}</span>${f.target_date?`<span class="tag${left!=null&&left<0?" late":""}">Due ${esc(fmtD(f.target_date))}${left!=null?` · ${left<0?Math.abs(left)+"d late":left+"d left"}`:""}</span>`:""}</div>
-    ${[["Why it matters / situation",f.situation],["Action plan",f.action_plan],["Progress updates",f.updates],["Support needed from Taylor",f.support_needed]].filter(x=>x[1]).map(([l,t])=>`<div class="sec"><span>${l}</span><p>${esc(t)}</p></div>`).join("")}
+    ${[["Why it matters / situation",f.situation],["Action plan",f.action_plan],["Progress updates",f.updates],["Support needed from Taylor",f.support_needed]].filter(x=>x[1]).map(([l,t])=>`<div class="sec"><span>${l}${l.startsWith("Support")?(f.support_resolved?' <span class="tag done">resolved</span>':' <span class="tag hi">waiting</span>'):""}</span><p>${esc(t)}</p></div>`).join("")}${f.support_reply?`<div class="reply"><b style="font-size:12px;color:var(--mute)">Taylor\'s reply</b><br>${esc(f.support_reply)}</div>`:""}
     ${ed?`<div style="margin-top:12px"><button class="ib" data-focus="${esc(f.id)}">Edit</button></div>`:""}</div>`}).join("")}</div>`;
 }
 const pct=a=>{const v=Object.values(a.scores||{}).filter(x=>x);return v.length?v.reduce((x,y)=>x+y,0)/(v.length*5):null};
@@ -439,6 +444,22 @@ function dmsPage(){
   return h;
 }
 
+function openSupport(){return DB.focuses.filter(f=>(f.support_needed||"").trim()&&!f.support_resolved&&f.status!=="Complete")}
+function supportPage(){
+  const card=f=>{const dm=dmById(f.dm_id)||{};const left=f.target_date?Math.round((parse(f.target_date)-parse(TODAY))/864e5):null;
+    return`<div class="card sup" style="--c:${esc(dm.color||"#999")}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(dm.name||"")}</b><span class="note" style="margin:0">${esc(dm.region||"")}</span></div>
+    <h3 style="margin-top:6px">${esc(f.title)}</h3><div class="tags"><span class="tag${f.priority==="High"?" hi":""}">${esc(f.priority||"")}</span><span class="tag">${esc(f.status||"")}</span>${f.target_date?`<span class="tag${left!=null&&left<0?" late":""}">Due ${esc(fmtD(f.target_date))}</span>`:""}</div>
+    <div class="sec"><span>Support needed from you</span></div><div class="ask">${esc(f.support_needed)}</div>
+    ${f.situation?`<div class="sec"><span>Situation</span><p>${esc(f.situation)}</p></div>`:""}
+    <label class="f" style="margin-top:10px">Your reply (the DM sees this on their focus)<textarea data-reply="${esc(f.id)}">${esc(f.support_reply||"")}</textarea></label>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="ib" data-savereply="${esc(f.id)}">Save reply</button><button class="btn" data-resolve="${esc(f.id)}">${f.support_resolved?"Reopen":"Save &amp; mark resolved"}</button><button class="ib" data-gofocus="${esc(dm.slot)}">Open ${esc((dm.name||"").split(" ")[0])}'s focuses</button></div></div>`};
+  const open=openSupport().sort((a,b)=>(b.priority==="High")-(a.priority==="High")||(a.target_date||"9").localeCompare(b.target_date||"9"));
+  const done=DB.focuses.filter(f=>(f.support_needed||"").trim()&&(f.support_resolved||f.status==="Complete"));
+  return`<h2 style="margin:4px 0">Support needed from Taylor</h2><p class="note">Every "Support needed from Taylor" box your DMs fill in on their focuses, newest asks first by priority. Reply here; mark it resolved when it's handled. If a DM changes the ask, it reopens.</p>
+  ${open.length?`<div class="cards">${open.map(card).join("")}</div>`:`<div class="empty">Nothing waiting on you right now.</div>`}
+  ${done.length?`<details style="margin-top:16px"><summary><b>Resolved (${done.length})</b></summary><div class="cards" style="margin-top:10px">${done.map(card).join("")}</div></details>`:""}`;
+}
+
 /* ---------------- forms ---------------- */
 const F=(name,label,val,type="text",full=false,opts=null)=>{
   if(opts)return`<label class="f${full?" full":""}">${label}<select name="${name}"><option value=""></option>${(val&&!opts.includes(val)?[val,...opts]:opts).map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
@@ -464,7 +485,7 @@ function editFocus(f){
   modal(f.id?"Focus":"New focus",`${F("title","Focus title",f.title,"text",true)}${F("area","Focus area",f.area,"",false,AREAS)}${F("priority","Priority",f.priority,"",false,["High","Medium","Low"])}
   ${F("status","Status",f.status,"",false,["Not Started","In Progress","On Hold","Complete"])}${F("target_date","Target date",f.target_date,"date")}
   ${["situation|Why it matters / current situation","action_plan|Action plan (steps, owners)","updates|Progress updates (newest on top, dated)","support_needed|Support needed from Taylor"].map(x=>{const[n,l]=x.split("|");return F(n,l,f[n],"area")}).join("")}`,
-  async d=>{if(!d.title)return"Give it a title.";if(!d.target_date)d.target_date=null;return put("focuses",{...f,...d,id:f.id||uid()})},f.id?()=>del("focuses",f.id):null,!canEdit(f.dm_id));
+  async d=>{if(!d.title)return"Give it a title.";if(!d.target_date)d.target_date=null;if((d.support_needed||"")!==(f.support_needed||""))d.support_resolved=false;return put("focuses",{...f,...d,id:f.id||uid()})},f.id?()=>del("focuses",f.id):null,!canEdit(f.dm_id));
 }
 function editAudit(a){
   const sc={...(a.scores||{})},ro=!canEdit(a.dm_id);
@@ -500,6 +521,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.new){const id=S.dm;if(t.dataset.new==="cal")editVisit({dm_id:id,date:TODAY});else if(t.dataset.new==="focus")editFocus({dm_id:id,priority:"Medium",status:"Not Started"});else editAudit({dm_id:id,date:TODAY,audit_type:"Full Audit",scores:{}});return}
   if(t.dataset.add){const[dm,date]=t.dataset.add.split("|");if(canEdit(dm))editVisit({dm_id:dm,date});}
 });
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-savereply],[data-resolve],[data-gofocus]");if(!t)return;
+  if(t.dataset.gofocus){S.tab="focus";location.hash="dm-"+t.dataset.gofocus;setTimeout(()=>{S.tab="focus";render()},0);return}
+  const id=t.dataset.savereply||t.dataset.resolve,f=DB.focuses.find(x=>x.id===id),box=document.querySelector(`textarea[data-reply="${id}"]`);
+  const row={...f,support_reply:box?box.value.trim():f.support_reply};if(t.dataset.resolve)row.support_resolved=!f.support_resolved;
+  const err=await put("focuses",row);if(err){t.insertAdjacentHTML("afterend",`<span class="err"> ${esc(err)}</span>`);return}render();});
 document.addEventListener("change",async e=>{const ds=e.target.dataset||{};
   if(ds.move){const s=DB.stores.find(x=>x.id===ds.move);const err=await put("stores",{...s,dm_id:e.target.value||null});if(err)$("#main").insertAdjacentHTML("afterbegin",`<div class="err">${esc(err)}</div>`);else render();return}
   if(ds.assign&&e.target.value){const dmId=e.target.value,dm=dmById(dmId);for(const s of DB.stores.filter(x=>(!x.dm_id||!dmById(x.dm_id))&&(x.district||"Other")===ds.assign)){const err=await put("stores",{...s,dm_id:dmId});if(err){$("#main").insertAdjacentHTML("afterbegin",`<div class="err">${esc(err)}</div>`);return}}
@@ -525,7 +551,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="kfill")return;const line
 $("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);$("#today").onclick=()=>{S.cur=new Date();render()};
 function step(n){if(S.view==="week"&&S.page==="cal"&&!(S.dm&&S.tab!=="cal"))S.cur=addD(S.cur,7*n);else S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()+n,1);render()}
 $("#seg").onclick=e=>{const b=e.target.closest("button");if(b){S.view=b.dataset.v;render()}};
-$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;go({cal:"",kpi:"kpis",dms:"dms"}[b.dataset.p])};
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;go({cal:"",kpi:"kpis",dms:"dms",support:"support"}[b.dataset.p])};
 window.addEventListener("hashchange",()=>{readHash();S.tab="cal";render()});
 
 /* ---------------- sign in ---------------- */
