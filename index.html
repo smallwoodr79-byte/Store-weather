@@ -3,258 +3,590 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e6007e">
-<title>Store Weather – East Coast</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%85%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>East Coast DM Calendar</title>
+<meta name="claude:search" content="A shared calendar and tracker for district managers. Shows every DM's month or week of store visits on one timeline, with color-coded district KPIs and month-end pace on each DM's card; clicking a DM opens their own calendar, focuses and site audits. Sign in by name; each person edits only their own information. Clean white app layout with pink accents, like a team scheduling board.">
+<script>
+/* ============ SETUP: paste your Supabase project URL and anon key ============
+   Leave both empty to run in DEMO mode (sample data, saved only in this browser). */
+window.DM_CONFIG = {
+  SUPABASE_URL: "https://nfrwhozmicuiuzrbfshr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_gRKIGHud6WsHR-uDlk7vVA_n6PawGj8"
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff7fb;--card:#fff;--ink:#1f1530;--mute:#6f6480;--line:#f0dfe9;--acc:#e6007e;
---good:#1a8f5a;--goodbg:#e2f6ec;--great:#0b6fd6;--greatbg:#e1efff;--bad:#c4382b;--badbg:#fde6e3;--warn:#a8650a;--warnbg:#fff1d9}
-@media (prefers-color-scheme:dark){:root{--bg:#160f1d;--card:#221a2b;--ink:#f6eefa;--mute:#b5a8c2;--line:#3a2e45;--acc:#ff5fae;
---goodbg:#103526;--greatbg:#102a47;--badbg:#45191a;--warnbg:#3e2c0f;--good:#4fd193;--great:#6fb2ff;--bad:#ff8577;--warn:#f2b24f}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.4}
-.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mute);font-size:13px}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.btn:disabled{opacity:.6}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:22px 0 8px;font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.chips::-webkit-scrollbar{display:none}
-.chip{min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.chip small{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--mute);font-size:11px}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on small{color:#ffd3ea}
-.now{display:flex;gap:16px;align-items:center}
-.big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.icon{font-size:44px}
-.cond{font-weight:700;font-size:17px;margin-top:6px}
-.stats{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px;margin-top:10px}
-.stats b{color:var(--ink);font-weight:600}
-.addr{font-size:12px;color:var(--mute);margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.addr a{color:var(--acc);font-weight:600;text-decoration:none}
-.hours{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
-.hr{flex:0 0 52px;text-align:center;padding:8px 2px}
-.hr .t{font-size:11px;color:var(--mute)}.hr .e{font-size:20px;margin:3px 0}.hr .T{font-weight:700}
-.hr .p{font-size:11px;color:var(--great);font-weight:600;min-height:14px}
-.days .row{display:grid;grid-template-columns:64px 30px 1fr auto;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid var(--line)}
-.days .row:first-child{border-top:0}
-.dname{font-weight:700}.dname small{display:block;color:var(--mute);font-weight:500;font-size:11px}
-.e2{font-size:22px;text-align:center}
-.dmid{font-size:12px;color:var(--mute)}
-.bar{height:6px;border-radius:3px;background:var(--line);margin-top:5px;position:relative;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--great);border-radius:3px}
-.dright{text-align:right}
-.temps{font-weight:700;white-space:nowrap}.temps span{color:var(--mute);font-weight:500}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:4px;white-space:nowrap}
-.great{background:var(--greatbg);color:var(--great)}.good{background:var(--goodbg);color:var(--good)}
-.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}
-.grid{width:100%;border-collapse:collapse;font-size:12px}
-.grid th,.grid td{padding:7px 3px;text-align:center}
-.grid th{color:var(--mute);font-weight:600}
-.grid td:first-child,.grid th:first-child{text-align:left;font-weight:600;white-space:nowrap}
-.grid tr{border-top:1px solid var(--line)}
-.cell{border-radius:8px;padding:5px 2px;font-weight:700}
-.scroll{overflow-x:auto}
-.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12px;color:var(--mute);align-items:center}
-.outlook{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.od{text-align:center;padding:10px 2px;border-radius:12px}
-.od .n{font-size:12px;font-weight:700}.od .e{font-size:22px;margin:4px 0}.od .l{font-size:10.5px;font-weight:700}
-footer{margin-top:24px;font-size:12px;color:var(--mute)}footer a{color:var(--acc)}
-.msg{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-weight:600;display:none}
-.loading{color:var(--mute);padding:40px 0;text-align:center}
-.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:12px 0 6px}
-.states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.state{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:700 15px Inter,sans-serif;cursor:pointer}
-.state small{display:block;font-weight:500;color:var(--mute);font-size:11px}
-.state.on{background:var(--acc);border-color:var(--acc);color:#fff}.state.on small{color:#ffd3ea}
-.dists{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.dist{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
-.dist small{font-weight:500;opacity:.75}
-.dist.on{background:var(--pinkbg);}
-:root{--pinkbg:#ffe3f1}@media (prefers-color-scheme:dark){:root{--pinkbg:#3d1530}}
-.rt{color:var(--bad);font-weight:600;margin-top:2px}
-.od .rtile{font-size:10px;font-weight:700;color:var(--bad);margin-top:2px}
-.alertbox{border-color:var(--bad);background:var(--badbg);margin-bottom:6px}
-.ah{font-weight:800;margin-bottom:6px}.ag{margin-top:8px}.at{font-weight:700;color:var(--bad);margin-bottom:4px}
-.as{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.an{font-weight:700;font-size:13px;margin-right:2px}
-.ad{border:1px solid var(--bad);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
-.ad small{color:var(--mute);font-weight:500}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%}
-.steps{padding-left:20px;margin:0;font-size:14px}.steps li{margin:8px 0}.steps a{color:var(--acc);font-weight:600}
-.topic{display:flex;gap:8px;align-items:center;margin-top:6px}.topic code{background:var(--pinkbg);padding:6px 8px;border-radius:8px;font-size:13px;word-break:break-all;flex:1}
-a.btn{text-decoration:none;display:inline-block}
-header{flex-wrap:wrap}header h1{white-space:nowrap}
-.okbox{border-color:var(--good);background:var(--goodbg)}
+/* VOICE: calm operations tool for a busy regional director — quiet, legible, no decoration.
+   IDEA: a dispatch board — each DM is a lane, visits are pins on the lane.
+   PICTURE: the board itself; DM cards with KPIs anchor each lane.
+   COLOUR and TYPE: white + ink, LUV pink accent, green/red for KPI direction, visit types as soft tints; Schibsted Grotesk.
+   LAYOUT: top bar, sticky DM column, scrolling day columns; DM page = header + KPI strip + calendar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f8,#121317);--panel:light-dark(#ffffff,#1b1d23);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#6b7080,#9aa0ae);
+--line:light-dark(#e6e7eb,#2a2d35);--soft:light-dark(#f1f2f5,#23262d);--pink:#e5007e;--pinkSoft:light-dark(#fde6f2,#3a1a2b);
+--good:light-dark(#0f7a45,#4cc98a);--goodBg:light-dark(#e3f5ea,#163626);--bad:light-dark(#c0262d,#ff7b80);--badBg:light-dark(#fde7e8,#3d1d20);--today:light-dark(#fff4d6,#3a3220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div><h1>⛅ Store <span style="color:var(--acc)">Weather</span></h1><div class="sub" id="upd">East Coast · 45 stores</div></div>
-    <div style="display:flex;gap:6px"><button class="btn" id="sub">🔔 Subscribe</button><button class="btn" id="refresh">↻ Refresh</button></div>
-  </header>
-  <div class="msg" id="msg"></div>
-  <div id="alerts"></div>
-  <div class="nav-label">State</div><div class="states" id="states"></div>
-  <div class="nav-label">District</div><div class="dists" id="dists"></div>
-  <div id="app"><div class="loading">Loading forecasts from the National Weather Service…</div></div>
-  <footer>Forecast data: <a href="https://www.weather.gov" target="_blank" rel="noopener">National Weather Service</a>, loaded live for the district you're viewing, and every 30 minutes while the page stays open. Rain chance = highest chance that day or night. Rain/snow start = first hour with a 50%+ chance of precipitation, updated every load. “Rebound” = first dry day after a rain day at that store.</footer>
-</div>
-<script>
-let REGIONS={},CFG={},ALERTS=null;
-const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-function emoji(t,day=true){t=(t||"").toLowerCase();
- if(/thunder|t-storm/.test(t))return"⛈️";
- if(/snow|flurr/.test(t))return"🌨️";
- if(/sleet|freezing|ice/.test(t))return"🧊";
- if(/rain|shower|drizzle/.test(t))return/(chance|slight|isolated|scattered|patchy|drizzle)/.test(t)?"🌦️":"🌧️";
- if(/fog|haze|smoke/.test(t))return"🌫️";
- if(/partly/.test(t))return day?"⛅":"☁️";
- if(/mostly sunny|mostly clear/.test(t))return day?"🌤️":"🌙";
- if(/sunny|clear/.test(t))return day?"☀️":"🌙";
- if(/cloud|overcast/.test(t))return"☁️";
- return"🌡️";}
-const hfmt=h=>h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM";
-const ptype=t=>{t=(t||"").toLowerCase();return/sleet|freezing|ice|wintry|rain and snow|snow and rain/.test(t)?"ice":/snow|flurr/.test(t)?"snow":"rain"};
-const rainTxt=(r,t)=>{const w=t==="snow"?["❄️","Snow"]:t==="ice"?["🧊","Wintry mix"]:["🌧","Rain"];return w[0]+" "+(r<0?(t==="snow"?"Snowing now":t==="ice"?"Wintry mix now":"Raining now"):w[1]+" likely from ~"+hfmt(r))};
-const pop=x=>(x&&x.probabilityOfPrecipitation&&x.probabilityOfPrecipitation.value)||0;
-const ymd=s=>s.slice(0,10);
-const hr12=d=>{const h=d.getHours();return h===0?"12a":h<12?h+"a":h===12?"12p":(h-12)+"p"};
-async function j(url){for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return r.json()}catch(e){}await new Promise(r=>setTimeout(r,800*(i+1)))}throw new Error("fetch failed")}
-function cacheGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-async function loadStore(s){
- const key="nwspt-"+s.lat+","+s.lon;let pt=cacheGet(key);
- if(!pt){const p=await j(`https://api.weather.gov/points/${s.lat},${s.lon}`);pt={f:p.properties.forecast,h:p.properties.forecastHourly};cacheSet(key,pt)}
- let f,h;
- try{[f,h]=await Promise.all([j(pt.f),j(pt.h)])}
- catch(e){localStorage.removeItem&&cacheSet(key,null);throw e}
- const per=f.properties.periods, hrs=h.properties.periods;
- // group 12-hr periods into days
- const days=[];const byDate={};
- per.forEach(p=>{const d=ymd(p.startTime);let o=byDate[d];if(!o){o=byDate[d]={date:d,hi:null,lo:null,p:0,txt:null,day:null};days.push(o)}
-  if(p.isDaytime){o.hi=p.temperature;o.txt=p.shortForecast;o.day=true;o.wind=p.windSpeed}else{o.lo=p.temperature;if(!o.txt){o.txt=p.shortForecast;o.day=false;o.wind=p.windSpeed}}
-  o.p=Math.max(o.p,pop(p))});
- // night period belongs to its evening date; low for a day = that night's low
- const rs={};hrs.forEach((x,i)=>{const d=ymd(x.startTime);if(rs[d]===undefined&&pop(x)>=50)rs[d]={h:i===0?-1:+x.startTime.slice(11,13),t:ptype(x.shortForecast)}});
- days.forEach(o=>{if(rs[o.date]){o.rain=rs[o.date].h;o.ptype=rs[o.date].t}});
- return {s,days:days.slice(0,7),hours:hrs.slice(0,24),now:hrs[0],updated:f.properties.updateTime||f.properties.generatedAt};
-}
-function outlook(d,i){const r=x=>x&&x.p>=50;
- if(r(d[i])){const t=d[i].ptype||ptype(d[i].txt);return["bad",t==="snow"?"Snow":t==="ice"?"Ice":"Rain"]}
- if(d[i].hi!=null&&d[i].hi<40)return["warn","Cold"];
- if(d[i].p>=30)return["warn","Iffy"];
- if(i>0&&r(d[i-1]))return["great","Rebound"];
- return["good","Good"];}
-const dayName=(iso,i)=>i===0?"Today":DOW[new Date(iso+"T12:00").getDay()];
-const md=iso=>{const d=new Date(iso+"T12:00");return(d.getMonth()+1)+"/"+d.getDate()};
-const cellStyle=p=>p>=50?"background:var(--badbg);color:var(--bad)":p>=30?"background:var(--warnbg);color:var(--warn)":"background:var(--goodbg);color:var(--good)";
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(2vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--pink);display:inline-block}
+.nav,.seg{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:10px}
+.nav button,.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-weight:600;color:var(--mute);min-height:36px}
+.nav button.on,.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.datebar{display:flex;align-items:center;gap:6px}
+.datebar b{font-size:16px;min-width:150px;text-align:center}
+.ib{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:36px;height:36px;padding:0 10px;font-weight:600}
+.ib:hover{border-color:var(--mute)}
+.btn{border:0;background:var(--pink);color:#fff;border-radius:9px;padding:0 14px;height:38px;font-weight:600}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--bad);border:1px solid var(--line)}
+.demo{background:var(--pinkSoft);color:var(--ink);font-size:13px;padding:6px max(2vw,12px)}
+main{padding:14px max(2vw,12px) 40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.me{font-size:11px;font-weight:700;background:var(--pink);color:#fff;border-radius:20px;padding:1px 7px;vertical-align:middle;margin-left:6px}
+</style>
+<header class="top">
+  <div class="brand"><i></i>East Coast DM Calendar</div>
+  <div class="datebar"><button class="ib" id="prev" aria-label="Previous">‹</button><b id="label"></b><button class="ib" id="next" aria-label="Next">›</button><button class="ib" id="today">Today</button></div>
+  <div class="seg" id="seg"><button data-v="month">Month</button><button data-v="week">Week</button></div>
+  <nav class="nav" id="nav"><button data-p="cal">Calendar</button><button data-p="kpi">KPIs</button><button data-p="dms">DMs &amp; Stores</button></nav>
+  <button class="ib" id="who" title="Account"></button>
+</header>
+<div class="demo" id="demo" hidden>Demo mode: no database connected.</div>
 
-let st={state:"GA",dist:0,store:0};
-function restoreSel(){try{const v=JSON.parse(localStorage.getItem("eastwx-sel"));if(v&&REGIONS[v.state]&&REGIONS[v.state].districts[v.dist])st=v}catch(e){}}
-const save=()=>{try{localStorage.setItem("eastwx-sel",JSON.stringify(st))}catch(e){}};
-const CACHE={}; // key -> {t,data}
-const keyOf=s=>s[3]+","+s[4];
-async function getStore(s,force){
- const k=keyOf(s),c=CACHE[k];
- if(c&&!force&&Date.now()-c.t<30*60*1000)return c.data;
- const data=await loadStore({label:s[0],street:s[1],city:s[2],lat:s[3],lon:s[4]});
- CACHE[k]={t:Date.now(),data};return data;
+<style>
+/* board */
+.board{--nc:260px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:calc(100vh - 150px)}
+.grid{display:grid;min-width:max-content}
+.hd{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;font-size:12px;color:var(--mute)}
+.hd b{display:block;font-size:15px;color:var(--ink)}
+.hd.we{background:var(--soft)}.hd.td b{color:var(--pink)}
+.corner{position:sticky;left:0;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px 14px;font-size:12px;color:var(--mute);text-align:left}
+.dmc{position:sticky;left:0;z-index:2;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;text-align:left;border-top:0;border-left:4px solid var(--c);width:100%;font:inherit;cursor:pointer}
+.dmc:hover{background:var(--soft)}
+.dmc .nm{font-size:19px;font-weight:700;line-height:1.15}
+.dmc .rg{font-size:12px;color:var(--mute);margin-bottom:8px}
+.kg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px}
+.kg div{font-size:11px;color:var(--mute);line-height:1.2}
+.kg b{display:block;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl{font-size:11px;font-weight:700;white-space:nowrap}.dl.up{color:var(--good)}.dl.dn{color:var(--bad)}.dl.eq{color:var(--mute)}
+.kg .dl{display:block;font-size:10.5px;margin-top:1px}
+.thru{font-size:11px;color:var(--mute);margin-top:6px}
+.cell{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:4px;cursor:copy;min-height:60px}
+.cell.ro{cursor:default}
+.cell.we{background:color-mix(in srgb,var(--soft) 60%,transparent)}.cell.td{background:var(--today)}
+.pin{display:block;max-width:100%;border:0;text-align:left;border-radius:6px;padding:3px 6px;font-size:11.5px;line-height:1.25;background:var(--t);color:#1a1a1a;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+.pin b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis}.pin small{display:block;overflow:hidden;text-overflow:ellipsis;color:#3a3a3a;font-size:11px}
+.pin.big{white-space:normal;padding:6px 8px;font-size:12.5px}
+.pin.big small{white-space:normal}
+.more{font-size:11px;color:var(--mute);padding-left:4px}
+@media(max-width:600px){.board{--nc:178px}.dmc{padding:10px}.dmc .nm{font-size:17px}.kg{grid-template-columns:1fr 1fr}.top{gap:8px}.datebar b{min-width:120px;font-size:15px}}
+</style>
+<main id="main"></main>
+
+<style>
+/* DM page */
+.back{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--pink);color:#fff;font-weight:700;font-size:17px;padding:11px 20px 11px 16px;border-radius:999px;margin-bottom:14px;box-shadow:0 4px 14px rgba(229,0,126,.28)}
+.back:hover{filter:brightness(1.07)}
+.back span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);font-size:16px}
+.dmh{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.dmh h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.dmh .rg{color:var(--mute);max-width:520px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:1 1 560px}
+.tile{background:var(--soft);border-radius:10px;padding:8px 10px}
+.tile span{font-size:12px;color:var(--mute)}.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.focusline{flex-basis:100%;font-size:14px}.focusline span{color:var(--mute)}
+.tabs{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap;align-items:center}
+.tabs button[data-tab]{border:0;background:none;padding:8px 14px;border-radius:8px;font-weight:600;color:var(--mute)}
+.tabs button[data-tab].on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs .sp{flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal .h{padding:8px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);text-align:center}
+.cal .d{min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;cursor:copy}
+.cal .d.ro{cursor:default}
+.cal .d:nth-child(7n){border-right:0}
+.cal .d.out{background:var(--soft);opacity:.55}.cal .d.td{background:var(--today)}
+.cal .n{font-size:13px;font-weight:600;color:var(--mute)}.cal .td .n{color:var(--pink)}
+.wk .d{min-height:360px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.cal .d{min-height:84px;padding:3px}.pin{font-size:10.5px;padding:2px 4px}.wk{grid-template-columns:1fr}.wk .h{display:none}.wk .d{min-height:0;border-right:0}}
+/* focuses + audits */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px;line-height:1.2}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);font-weight:600}
+.tag.hi{background:var(--pinkSoft);color:var(--pink)}.tag.done{color:var(--good)}.tag.late{color:var(--bad)}
+.sec{margin-top:10px}.sec span{font-size:12px;color:var(--mute);font-weight:600}.sec p{margin:2px 0 0;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.score{font-weight:700}.pass{color:var(--good)}.fail{color:var(--bad)}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+.scroll{overflow-x:auto}
+.kin{width:100%;min-width:88px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);text-align:right;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:8px 0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+
+<style>
+/* KPI scoreboard */
+.sb td{vertical-align:middle}
+.sb .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;margin-top:3px}
+.chip.up{background:var(--goodBg);color:var(--good)}.chip.dn{background:var(--badBg);color:var(--bad)}.chip.eq{background:var(--soft);color:var(--mute)}
+.pace{display:block;font-size:12px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.sb tr.tot td{background:var(--soft);font-weight:700}
+.sb .who{display:flex;align-items:center;gap:10px}.sb .who i{width:10px;height:28px;border-radius:4px;display:inline-block}
+.bar{height:6px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.keyline{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin:6px 0 12px}
+/* stores page */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.dcard{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px 16px}
+.dcard h3{margin:0;font-size:19px}.dcard .rg{color:var(--mute);font-size:13px;margin-bottom:8px}
+.st{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.st small{display:block;color:var(--mute);font-size:12px}
+.st select{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:4px;font-size:13px;max-width:120px;align-self:center}
+</style>
+
+<style>
+/* modal */
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,94vw);max-height:90vh;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,12,18,.45)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mh h2{margin:0;font-size:20px}
+.mb{padding:16px 20px;overflow:auto;max-height:calc(90vh - 140px);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mb .full{grid-column:1/-1}
+.mf{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}.mf .sp{flex:1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+label.f input,label.f select,label.f textarea{font-size:16px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--panel);min-height:42px}
+label.f textarea{min-height:96px;resize:vertical;line-height:1.45}
+label.f :disabled{background:var(--soft);color:var(--ink);opacity:1}
+.scores{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.sc{display:flex;gap:4px}.sc button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.sc button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.ronote{font-size:13px;color:var(--mute);background:var(--soft);border-radius:9px;padding:8px 10px}
+@media(max-width:600px){.mb{grid-template-columns:1fr}}
+/* login */
+.login{max-width:400px;margin:10vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:12px}
+.login h1{margin:0;font-size:26px}.err{color:var(--bad);font-size:14px}
+</style>
+<dialog id="dlg"><form method="dialog" id="dform"><div class="mh"><h2 id="dtitle"></h2><button class="ib" value="cancel" aria-label="Close">✕</button></div><div class="mb" id="dbody"></div><div class="mf" id="dfoot"></div></form></dialog>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ---------------- constants ---------------- */
+const TYPES=[["Site Audit","#cdeccf"],["Coaching / GM 1:1","#cfe2ff"],["Sales / Membership Push","#e4d7ff"],["Training","#ffe1bf"],["Interview / Hiring","#c9efec"],["Community Outreach","#ffd6e8"],["Equipment / Maintenance","#e3e5e8"],["Meeting","#dfe7f1"],["Office / Admin","#eeeeee"],["PTO / Off","#f2f2f2"]];
+const TCOL=Object.fromEntries(TYPES);
+const AREAS=["Sales / $10 Share","Memberships","Staffing / Hiring","Training","Operations","Equipment / Maintenance","Customer Experience / Reviews","Safety","Marketing / Outreach","Cost Control / Labor"];
+const AUD_AREAS=["Lot / Curb Appeal","Entrance & Pay Stations","Tunnel & Equipment","Chemicals & Back Room","Vacuum Area","Bathrooms","Lobby / Office","Team Uniform & Appearance","Safety","Greeting & Sales / Upsell"];
+const DMCOL=["#e5007e","#2f6fdb","#0f9d8a","#e07b00","#7a4cd9","#c0392b","#3c8d2f","#5c6b7a"];
+const DM_SEED=[];
+const STORE_SEED=[];
+const KF=[["revenue","Total Revenue ($)"],["members","Active Members"],["single_rev","Single-Wash Revenue ($)"],["paid_single","Paid Single Washes"],["total_cars","Total Cars"],["free_comp","Free / Comp Cars"],["labor_hours","Labor Hours"],["paid10","Paid $10 Washes"],["paid17","Paid $17 Washes"]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monthKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`;
+const prevMonthKey=k=>{const d=parse(k);d.setMonth(d.getMonth()-1);return monthKey(d)};
+const dim=k=>{const d=parse(k);return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()};
+const mon=d=>addD(d,-((d.getDay()+6)%7));
+const TODAY=ymd(new Date());
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():"id"+Math.random().toString(36).slice(2)+Date.now());
+const fmtT=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const a=h>=12?"p":"a";h=h%12||12;return m?`${h}:${pad(m)}${a}`:`${h}${a}`};
+const fmtD=s=>s?parse(s).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+const num=v=>v===null||v===undefined||v===""?null:Number(v);
+const money=v=>v>=1e6?"$"+(v/1e6).toFixed(2)+"M":v>=1000?"$"+(v/1000).toFixed(1)+"K":"$"+Math.round(v);
+const int=v=>Math.round(v).toLocaleString("en-US");
+const lc=s=>String(s||"").trim().toLowerCase();
+
+/* ---------------- data layer ---------------- */
+const CFG=window.DM_CONFIG||{};const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
+const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const TABLES=["dms","stores","visits","focuses","audits","kpis","admins"];
+const DB={dms:[],stores:[],visits:[],focuses:[],audits:[],kpis:[],admins:[]};
+const KEY="dm-tracker-demo-v3";
+let memStore=null;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){memStore=JSON.stringify(DB)}}
+async function loadAll(){
+  if(LIVE){for(const t of TABLES){const{data,error}=await sb.from(t).select("*");if(error)throw error;DB[t]=data||[]}return}
+  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){raw=memStore}
+  if(raw){Object.assign(DB,JSON.parse(raw))}else{Object.assign(DB,sample());saveLocal()}
 }
-function navRender(){
- document.getElementById("states").innerHTML=Object.entries(REGIONS).map(([k,v])=>{const n=v.districts.reduce((a,d)=>a+d[1].length,0);
-  return `<button class="state ${k===st.state?"on":""}" data-k="${k}">${v.name}<small>${v.districts.length} districts · ${n} stores</small></button>`}).join("");
- document.getElementById("dists").innerHTML=REGIONS[st.state].districts.map((d,i)=>`<button class="dist ${i===st.dist?"on":""}" data-i="${i}">${d[0]} <small>(${d[1].length})</small></button>`).join("");
- document.querySelectorAll(".state").forEach(b=>b.onclick=()=>{st={state:b.dataset.k,dist:0,store:0};save();navRender();load()});
- document.querySelectorAll(".dist").forEach(b=>b.onclick=()=>{st.dist=+b.dataset.i;st.store=0;save();navRender();load()});
+async function put(t,row){
+  row.updated_at=new Date().toISOString();
+  if(LIVE){const{data,error}=await sb.from(t).upsert(row).select();if(error)return"Couldn't save: "+(/row-level security/i.test(error.message)?"you can only change your own information.":error.message);row=data[0]}
+  const i=DB[t].findIndex(r=>r.id===row.id);if(i>=0)DB[t][i]=row;else DB[t].push(row);
+  if(!LIVE)saveLocal();
 }
-let DATA=[],LIST=[];
+async function del(t,id){
+  if(LIVE){const{error}=await sb.from(t).delete().eq("id",id);if(error)return"Couldn't delete: "+error.message}
+  DB[t]=DB[t].filter(r=>r.id!==id);if(!LIVE)saveLocal();
+}
+
+/* ---------------- who is signed in ---------------- */
+const ME={email:"",name:"",admin:false,dmId:null};
+function setMe(email){
+  ME.email=lc(email);const dm=DB.dms.find(d=>lc(d.email)===ME.email);const ad=DB.admins.find(a=>lc(a.email)===ME.email);
+  ME.dmId=dm?dm.id:null;ME.admin=!!ad;ME.name=dm?dm.name:ad?ad.name:email;
+}
+const canEdit=dmId=>ME.admin||(ME.dmId&&ME.dmId===dmId);
+
+/* ---------------- sample data ---------------- */
+function sample(){
+  let s=7;const rnd=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};const pick=a=>a[Math.floor(rnd()*a.length)];
+  const base=new Date();base.setDate(1);const mk=monthKey(base),pk=prevMonthKey(mk);
+  const dms=DM_SEED.map(([name,region,email],i)=>({id:uid(),slot:i+1,name,region,email,phone:"",color:DMCOL[i],month_focus:""}));
+  const stores=STORE_SEED.map(([code,name,address,state,district,slot])=>({id:uid(),code,name,address,state,district,dm_id:slot?dms[slot-1].id:null}));
+  const admins=[];
+  const notes={"Site Audit":"Full audit","Coaching / GM 1:1":"GM 1:1","Sales / Membership Push":"Sales push","Training":"Loading training","Interview / Hiring":"Interviews","Community Outreach":"Outreach","Equipment / Maintenance":"Equip walk"};
+  const plans={"Site Audit":"Walk lot, tunnel, vacs, bathrooms; review results with GM.","Coaching / GM 1:1":"Review last week's numbers, $10 share, membership goal, staffing.","Sales / Membership Push":"Work the pay stations with the team; coach upsell to $17 / membership.","Training":"Run Loading with LUV training; sign off loaders.","Interview / Hiring":"Interview 3 wash staff candidates; offer on the spot if strong.","Community Outreach":"Visit nearby businesses and schools to set up partnerships.","Equipment / Maintenance":"Walk equipment with maintenance; check vac suction and chemical levels."};
+  const vt=Object.keys(notes);const visits=[],audits=[],focuses=[],kpis=[];
+  const FB=[["Sales / $10 Share","Move customers off the $10 wash","$10 wash is too big a share of volume; every one is a missed $17 or membership.","1) Pocket card to every loader\n2) Weekly store goals posted\n3) Team incentive for lowest $10 share vs baseline"],
+  ["Memberships","Grow members 5% by month end","Membership growth flat for 6 weeks; churn up slightly.","1) Daily sign-up goal per shift\n2) Shout-outs in group chat\n3) GMs track top sellers"],
+  ["Staffing / Hiring","Fill open wash staff positions","Short 2–3 people; GMs covering lanes, overtime climbing.","1) Post on Indeed + store signage\n2) Open interview day\n3) 2-week onboarding buddy"],
+  ["Customer Experience / Reviews","Raise Google rating to 4.7+","Recent reviews mention vacuums and wait times.","1) Ask every happy member for a review\n2) Reply to every review within 24h\n3) Fix vac suction issues"],
+  ["Operations","Clean, consistent site standards","Spot checks show bathrooms and vacs slipping on weekends.","1) Hourly bathroom checklist\n2) Weekend closing checklist\n3) GM spot-checks twice per shift"]];
+  dms.forEach((dm,i)=>{
+    let st=stores.filter(x=>x.dm_id===dm.id).map(x=>x.name);if(!st.length){const stt=/Penn/.test(dm.region)?"PA":"FL";st=stores.filter(x=>x.state===stt).map(x=>x.name).filter((_,k)=>k%(2+i%3)===0)}
+    for(let d=new Date(base);d.getMonth()===base.getMonth();d=addD(d,1)){
+      const dow=d.getDay();if(dow===0)continue;
+      if(d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)){visits.push({id:uid(),dm_id:dm.id,date:ymd(d),start_time:"",store:"",visit_type:"PTO / Off",note:"Holiday",plan:"",outcome:""});continue}
+      if(rnd()<(dow===6?.2:.72)){const k=rnd()<.3?2:1;for(let j=0;j<k;j++){const t=pick(vt),store=pick(st),date=ymd(d);
+        visits.push({id:uid(),dm_id:dm.id,date,start_time:j?"13:00":pick(["08:30","09:00","09:30"]),store,visit_type:t,note:notes[t],plan:plans[t],outcome:date<TODAY?pick(["Went well; GM on board.","Hit 2 of 3 goals; follow up next week.","Short-staffed; covered lane 1 hour.","Numbers up vs last week."]):""});
+        if(t==="Site Audit"&&date<=TODAY){const sc={};AUD_AREAS.forEach(a=>sc[a]=pick([3,4,4,5,5]));const p=Object.values(sc).reduce((a,b)=>a+b,0)/50;
+          audits.push({id:uid(),dm_id:dm.id,date,store,audit_type:"Full Audit",scores:sc,went_well:pick(["Tunnel clean; strong greeting.","Lot spotless; team in uniform.","Great upsell attempts at pay station."]),issues:p<.9?pick(["Vac trash overflowing; men's room out of towels.","2 loaders without badges; chemical room cluttered.","Weeds at entrance; pay station screen dirty."]):"",actions:p<.9?"Add to hourly checklist; GM re-checks daily until next audit.":"",owner:p<.9?"GM":"",due_date:p<.9?ymd(addD(parse(date),7)):null,followup_status:p<.9?(ymd(addD(parse(date),7))<TODAY?"Closed":"Open"):""})}}}
+    }
+    const fs=i===0?[FB[0],FB[2],FB[3]]:[FB[(i+1)%5],FB[(i+3)%5]];
+    fs.forEach((f,j)=>focuses.push({id:uid(),dm_id:dm.id,area:f[0],title:f[1],situation:f[2],action_plan:f[3],priority:j?"Medium":"High",status:j===2?"Not Started":"In Progress",target_date:ymd(addD(base,j===1?18:45)),updates:j<2?`${fmtD(ymd(addD(base,3)))} – Kickoff with GMs; tracking started.`:"",support_needed:j===0?"Approval on incentive budget":""}));
+    dm.month_focus=fs[0][1];
+    const ns=Math.min(st.length,7)||6;const r2=()=>rnd();
+    const bm=ns*(1750+Math.floor(r2()*600)),share=.3+r2()*.15,rpcB=13.2+r2()*3.2,cplhB=7.5+r2()*3,freeB=.02+r2()*.025,carsB=8200+r2()*2300;
+    const thruD=addD(new Date(),-1),frac=Math.max(1,thruD.getDate())/dim(mk);
+    [[pk,1,null],[mk,frac,ymd(thruD)]].forEach(([m,f,thru],z)=>{
+      const wob=x=>x*(1+(z?(r2()*.12-.06):0));
+      const cars=Math.round(ns*wob(carsB)*f),ps=Math.round(cars*.34),rpc=wob(rpcB),sr=Math.round(ps*rpc);
+      const p1017=Math.round(ps*.8),sh=share+(z?(r2()*.07-.04):0),p10=Math.round(p1017*sh);
+      kpis.push({id:uid(),dm_id:dm.id,month:m,through_date:thru||ymd(new Date(parse(m).getFullYear(),parse(m).getMonth()+1,0)),revenue:sr+Math.round(ns*1950*24.99*f*(z?1+(r2()*.1-.05):1)),members:bm+(z?Math.round(r2()*200-80):0),single_rev:sr,paid_single:ps,total_cars:cars,free_comp:Math.round(cars*wob(freeB)),labor_hours:Math.round(cars/wob(cplhB)),paid10:p10,paid17:p1017-p10});
+    });
+  });
+  return{dms,stores,visits,focuses,audits,kpis,admins};
+}
+
+/* ---------------- KPI calc ---------------- */
+const KDEF=[
+ {k:"rev",l:"Revenue",f:money,better:1,pace:true,d:"pct"},
+ {k:"mem",l:"Members",f:int,better:1,d:"abs"},
+ {k:"rpc",l:"RPC",f:x=>"$"+x.toFixed(2),better:1,d:"money"},
+ {k:"free",l:"Free/Comp",f:int,better:-1,pace:true,d:"pct"},
+ {k:"cplh",l:"Cars/Lab Hr",f:x=>x.toFixed(1),better:1,d:"dec"},
+ {k:"share",l:"$10 Share",f:x=>Math.round(x*100)+"%",better:-1,d:"pts"}];
+function calc(r){
+  if(!r)return null;const n=num;
+  const ps=n(r.paid_single),p10=n(r.paid10),p17=n(r.paid17),hrs=n(r.labor_hours);
+  const days=r.through_date&&r.through_date.slice(0,7)===r.month.slice(0,7)?parse(r.through_date).getDate():dim(r.month);
+  return{rev:n(r.revenue),mem:n(r.members),rpc:ps>0?n(r.single_rev)/ps:null,free:n(r.free_comp),cplh:hrs>0?n(r.total_cars)/hrs:null,share:(p10+p17)>0?p10/(p10+p17):null,
+    frac:days/dim(r.month),thru:r.through_date};
+}
+function sumRows(rows,mk){
+  if(!rows.length)return null;const t={month:mk};KF.forEach(([f])=>{const v=rows.map(r=>num(r[f])).filter(x=>x!=null);t[f]=v.length?v.reduce((a,b)=>a+b,0):null});
+  t.through_date=rows.map(r=>r.through_date).filter(Boolean).sort()[0]||null;return t;
+}
+function kpiRow(dmId,mk){return dmId==="ALL"?sumRows(DB.kpis.filter(r=>r.month===mk),mk):DB.kpis.find(r=>r.dm_id===dmId&&r.month===mk)}
+function kpi(dmId,mk){
+  const c=calc(kpiRow(dmId,mk));if(!c)return null;const p=calc(kpiRow(dmId,prevMonthKey(mk)));
+  const out={thru:c.thru,frac:c.frac,items:[]};
+  for(const d of KDEF){
+    const v=c[d.k];let paceV=null,cmp=v;
+    if(d.pace&&v!=null&&c.frac<1&&c.frac>0){paceV=v/c.frac;cmp=paceV}
+    let delta=null,txt="",dir="eq";const pv=p?p[d.k]:null;
+    if(cmp!=null&&pv!=null){
+      if(d.d==="pct"&&pv>0){delta=(cmp/pv-1)*100;txt=Math.abs(delta).toFixed(1)+"%"}
+      else if(d.d==="abs"){delta=cmp-pv;txt=int(Math.abs(delta))}
+      else if(d.d==="money"){delta=cmp-pv;txt="$"+Math.abs(delta).toFixed(2)}
+      else if(d.d==="dec"){delta=cmp-pv;txt=Math.abs(delta).toFixed(1)}
+      else if(d.d==="pts"){delta=(cmp-pv)*100;txt=Math.abs(delta).toFixed(1)+" pts"}
+      const tiny=d.d==="pct"?Math.abs(delta)<.5:d.d==="pts"?Math.abs(delta)<.5:Math.abs(delta)<(d.d==="abs"?1:d.d==="money"?.01:.05);
+      dir=tiny?"eq":(delta*d.better>0?"up":"dn");
+    }
+    out.items.push({...d,v,paceV,delta,txt,dir,arrow:delta==null?"":delta>0?"▲":delta<0?"▼":"■"});
+  }
+  return out;
+}
+const chip=(it,cls="chip")=>it.delta==null?"":`<span class="${cls} ${it.dir}">${it.arrow} ${esc(it.txt)}</span>`;
+
+/* ---------------- state ---------------- */
+const S={page:"cal",view:"month",dm:null,tab:"cal",cur:new Date()};
+function readHash(){const h=location.hash.slice(1);const m=h.match(/^dm-(\d+)$/);S.dm=null;
+  if(m){const d=DB.dms.find(x=>x.slot==m[1]);if(d){S.dm=d.id;S.page="cal"}}else if(h==="kpis")S.page="kpi";else if(h==="dms")S.page="dms";else S.page="cal"}
+function go(hash){if(location.hash.slice(1)===hash){readHash();render()}else location.hash=hash}
+const dmById=id=>DB.dms.find(d=>d.id===id);
+const sortedDms=()=>[...DB.dms].sort((a,b)=>a.slot-b.slot);
+const storesOf=dmId=>DB.stores.filter(s=>s.dm_id===dmId).sort((a,b)=>a.name.localeCompare(b.name));
+
+/* ---------------- render ---------------- */
 function render(){
- const ok=DATA.filter(x=>x&&!x.err);if(!ok.length)return;
- if(!DATA[st.store]||DATA[st.store].err)st.store=DATA.indexOf(ok[0]);
- const base=ok[0].days, dname=REGIONS[st.state].districts[st.dist][0];
- let html=`<h2>Wash outlook – ${dname}</h2><div class="card"><div class="outlook">`+
-  base.map((d,i)=>{const labs=ok.map(x=>x.days[i]?outlook(x.days,i):["good","Good"]);const cnt={};labs.forEach(l=>cnt[l[0]]=(cnt[l[0]]||0)+1);
-   const rank={bad:0,warn:1,good:2,great:3};const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||rank[a]-rank[b])[0];const lab=labs.find(l=>l[0]===top)[1];
-   const maxP=Math.max(...ok.map(x=>x.days[i]?x.days[i].p:0));const rsv=ok.map(x=>x.days[i]&&x.days[i].rain).filter(v=>v!=null);const first=rsv.length?Math.min(...rsv):null;
-   return`<div class="od ${top}"><div class="n">${dayName(d.date,i)}</div><div class="e">${emoji(d.txt,d.day)}</div><div class="l">${lab}</div><div class="l" style="font-weight:500;opacity:.8">${maxP}%</div>${first!=null?`<div class="rtile">${first<0?"Now":"~"+hfmt(first)}</div>`:""}</div>`}).join("")+
-  `</div><div class="legend"><span class="tag great">Rebound</span> dry day after rain <span class="tag good">Good</span> dry <span class="tag warn">Iffy</span> some risk <span class="tag bad">Rain</span> slow day</div></div>`;
- html+=`<h2>Store</h2><div class="chips">`+LIST.map((s,i)=>`<button class="chip ${i===st.store?"on":""}" data-i="${i}" ${DATA[i]&&DATA[i].err?"disabled":""}>${s[0]}<small>${s[1]}</small></button>`).join("")+`</div>`;
- const X=DATA[st.store],s=X.s,n=X.now,d=X.days;
- const rh=n.relativeHumidity&&n.relativeHumidity.value;
- html+=`<div class="card" style="margin-top:10px"><div class="now"><div class="icon">${emoji(n.shortForecast,n.isDaytime)}</div><div class="big">${n.temperature}°</div></div>
-  <div class="cond">${n.shortForecast}${d[0].hi!=null?` · H ${d[0].hi}°`:""}${d[0].lo!=null?` L ${d[0].lo}°`:""}</div>
-  <div class="stats">${rh!=null?`<span>Humidity <b>${Math.round(rh)}%</b></span>`:""}<span>Wind <b>${n.windSpeed} ${n.windDirection||""}</b></span><span>Rain chance <b>${d[0].p}%</b></span>${d[0].rain!=null?`<span style="color:var(--bad)"><b>${rainTxt(d[0].rain,d[0].ptype)}</b></span>`:""}</div>
-  <div class="addr"><span>📍 ${s.street}, ${s.city}, ${st.state}</span><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lon}" target="_blank" rel="noopener">Full NWS forecast ↗</a></div></div>`;
- html+=`<h2>Next 24 hours</h2><div class="card"><div class="hours">`+X.hours.map((h,i)=>`<div class="hr"><div class="t">${i===0?"Now":hr12(new Date(h.startTime))}</div><div class="e">${emoji(h.shortForecast,h.isDaytime)}</div><div class="T">${h.temperature}°</div><div class="p">${pop(h)>=20?pop(h)+"%":""}</div></div>`).join("")+`</div></div>`;
- html+=`<h2>7-day forecast</h2><div class="card days">`+d.map((x,i)=>{const[c,l]=outlook(d,i);
-  return`<div class="row"><div class="dname">${dayName(x.date,i)}<small>${md(x.date)}</small></div><div class="e2">${emoji(x.txt,x.day)}</div>
-   <div class="dmid">${x.txt} · 💧${x.p}%${x.wind?` · 💨${x.wind}`:""}${x.rain!=null?`<div class="rt">${rainTxt(x.rain,x.ptype)}</div>`:""}<div class="bar"><i style="width:${x.p}%"></i></div></div>
-   <div class="dright"><div class="temps">${x.hi!=null?x.hi+"°":"–"} <span>${x.lo!=null?x.lo+"°":""}</span></div><span class="tag ${c}">${l}</span></div></div>`}).join("")+`</div>`;
- html+=`<h2>Rain chance – ${dname}</h2><div class="card scroll"><table class="grid"><tr><th>Store</th>${base.map((x,i)=>`<th>${dayName(x.date,i)}</th>`).join("")}</tr>`+
-  DATA.map((x,j)=>`<tr><td>${LIST[j][0]}</td>${x.err?`<td colspan="7" style="color:var(--mute)">unavailable</td>`:base.map((b,i)=>{const p=x.days[i]?x.days[i].p:0;return`<td><div class="cell" style="${cellStyle(p)}">${p}%</div></td>`}).join("")}</tr>`).join("")+`</table></div>`;
- document.getElementById("app").innerHTML=html;
- document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.store=+b.dataset.i;save();render()});
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===S.page));
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.view));
+  const calLike=S.page==="cal"&&!(S.dm&&S.tab!=="cal");
+  $("#seg").hidden=!calLike;
+  $("#label").textContent=S.view==="week"&&calLike?weekLabel():S.cur.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const m=$("#main");
+  if(S.page==="kpi")m.innerHTML=kpiPage();else if(S.page==="dms")m.innerHTML=dmsPage();
+  else if(S.dm)m.innerHTML=dmPage(dmById(S.dm));else m.innerHTML=boardPage();
 }
-let seq=0;
-async function load(force){
- const my=++seq;const btn=document.getElementById("refresh");btn.disabled=true;btn.textContent="Loading…";
- LIST=REGIONS[st.state].districts[st.dist][1];
- if(!LIST.every(s=>CACHE[keyOf(s)]))document.getElementById("app").innerHTML='<div class="loading">Loading forecasts from the National Weather Service…</div>';
- const res=await Promise.all(LIST.map(s=>getStore(s,force).catch(e=>({s,err:true}))));
- if(my!==seq)return;
- const bad=res.filter(r=>r.err).length;const m=document.getElementById("msg");
- if(bad===res.length){m.style.display="block";m.textContent="Couldn't reach the National Weather Service. Check your connection and tap Refresh.";document.getElementById("app").innerHTML="";}
- else{DATA=res;render();m.style.display=bad?"block":"none";m.textContent=bad?`${bad} store(s) didn't load – tap Refresh to retry.`:"";
-  document.getElementById("upd").textContent="Updated "+new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" · live from NWS";}
- btn.disabled=false;btn.textContent="↻ Refresh";
+function weekLabel(){const a=mon(S.cur),b=addD(a,6);return`${a.toLocaleDateString("en-US",{month:"short",day:"numeric"})} – ${b.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}`}
+function days(){if(S.view==="week"){const a=mon(S.cur);return[...Array(7)].map((_,i)=>addD(a,i))}const a=new Date(S.cur.getFullYear(),S.cur.getMonth(),1),n=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,0).getDate();return[...Array(n)].map((_,i)=>addD(a,i))}
+const legend=()=>`<div class="legend">${TYPES.map(([t,c])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
+const visitsOn=(dmId,ds)=>DB.visits.filter(v=>v.dm_id===dmId&&v.date===ds).sort((a,b)=>(a.start_time||"").localeCompare(b.start_time||""));
+const meTag=dm=>ME.dmId===dm.id?`<span class="me">You</span>`:"";
+function pin(v,big){
+  const where=v.store||v.note||v.visit_type;
+  if(big)return`<button class="pin big" style="--t:${TCOL[v.visit_type]||"#eee"}" data-visit="${esc(v.id)}"><b>${esc(fmtT(v.start_time))} ${esc(where)}</b><small>${esc(v.visit_type)}${v.note?" · "+esc(v.note):""}</small>${v.plan?`<small>${esc(v.plan.slice(0,90))}</small>`:""}</button>`;
+  return`<button class="pin" style="--t:${TCOL[v.visit_type]||"#eee"}" data-visit="${esc(v.id)}" title="${esc(`${fmtT(v.start_time)} ${where} — ${v.visit_type}${v.note?": "+v.note:""}`)}"><b>${esc(where)}</b>${v.note&&v.store?`<small>${esc(v.note)}</small>`:""}</button>`;
 }
-document.getElementById("refresh").onclick=()=>load(true);
-const getJ=u=>fetch(u+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.json());
-function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function alertsURL(){const h=location.hostname;if(h==="localhost"||h==="127.0.0.1"||location.protocol==="file:")return"alerts.json";return"https://raw.githubusercontent.com/smallwoodr79-byte/Store-weather/main/alerts.json"}
-function renderAlerts(){
- const el=document.getElementById("alerts"),today=todayISO();
- const checked=ALERTS&&ALERTS.generated?new Date(ALERTS.generated).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"}):null;
- const current=ALERTS&&ALERTS.date&&ALERTS.date>=today;
- if(!current||!ALERTS.groups||!ALERTS.groups.length){
-  if(location.hash!=="#alerts"){el.innerHTML="";return}
-  el.innerHTML=current?`<div class="card alertbox okbox"><b>✅ All clear = no rain or snow expected at any store, 6 AM–9 PM ${ALERTS.date===today?"today":"tomorrow"}.</b><div class="sub">Last check: ${checked}</div></div>`
-   :`<div class="card alertbox okbox"><b>No current weather alert.</b><div class="sub">${checked?"Last check: "+checked+". ":""}Checks run at 5 AM (today) and 5 PM (tomorrow).</div></div>`;
-  return}
- const word=ALERTS.date===today?"Today":"Tomorrow";
- el.innerHTML=`<div class="card alertbox"><div class="ah">⚠️ Weather alert · ${word} · ${dayName(ALERTS.date,1)} ${md(ALERTS.date)} · 6 AM–9 PM</div>`+
-  ALERTS.groups.map(g=>`<div class="ag"><div class="at">${g.icon} ${g.label} expected in:</div>`+
-   g.states.map(s=>`<div class="as"><span class="an">${s.name}</span>`+s.districts.map(d=>`<button class="ad" data-s="${s.state}" data-d="${d.index}">${d.name} <small>~${hfmt(d.start)} · ${d.stores}/${d.of} stores</small></button>`).join("")+`</div>`).join("")+`</div>`).join("")+
-  `<div class="sub" style="margin-top:6px">Only the districts listed are affected. Tap one to see its stores. · Checked ${checked}</div></div>`;
- el.querySelectorAll(".ad").forEach(b=>b.onclick=()=>{st={state:b.dataset.s,dist:+b.dataset.d,store:0};save();navRender();load();
-  setTimeout(()=>document.getElementById("app").scrollIntoView({behavior:"smooth"}),50)});
+function dmCard(dm,mk){
+  const k=kpi(dm.id,mk);
+  return`<button class="dmc" style="--c:${esc(dm.color||"#999")}" data-dm="${dm.slot}"><div class="nm">${esc(dm.name||"DM "+dm.slot)}${meTag(dm)}</div><div class="rg">${esc(dm.region||"")}${storesOf(dm.id).length?" · "+storesOf(dm.id).length+" stores":""}</div>${k?`<div class="kg">${k.items.map(it=>`<div>${it.l}<b>${esc(it.v==null?"—":it.f(it.v))}</b>${chip(it,"dl")}</div>`).join("")}</div><div class="thru">Thru ${esc(fmtD(k.thru))}${k.frac<1?" · vs last month at pace":""}</div>`:`<div class="thru">No KPIs for this month yet</div>`}</button>`;
 }
-function subDialog(){
- const t=CFG.topic||"",srv=(CFG.ntfy_server||"https://ntfy.sh").replace(/\/$/,"");
- const d=document.createElement("div");d.className="modal";d.innerHTML=`<div class="mbox">
-  <h3 style="margin:0 0 8px">🔔 Get weather alerts</h3>
-  <div class="sub" style="margin-bottom:10px">One notification at 5 AM (today) and 5 PM (tomorrow) when rain, snow or ice is expected at any store during business hours. Nothing on clear days.</div>
-  <ol class="steps"><li>Install the free <b>ntfy</b> app:<br><a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></li>
-  <li>In ntfy tap <b>+</b> and subscribe to this channel:<div class="topic"><code>${t}</code><button class="btn" id="cp">Copy</button></div></li>
-  <li>Done. Tapping an alert opens this page.</li></ol>
-  <div style="display:flex;gap:8px;margin-top:10px"><a class="btn" href="ntfy://${srv.replace(/^https?:\/\//,"")}/${t}">Open in ntfy</a><button class="btn" id="cl">Close</button></div></div>`;
- document.body.appendChild(d);
- d.querySelector("#cl").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
- d.querySelector("#cp").onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent="Copied"}catch(x){e.target.textContent="Select & copy"}};
+function boardPage(){
+  const ds=days(),wk=S.view==="week",mk=monthKey(wk?mon(S.cur):S.cur),cw=wk?"210px":"112px";
+  let h=`<div class="grid" style="grid-template-columns:var(--nc) repeat(${ds.length},${cw})"><div class="corner">District Manager<br>KPIs: ${esc(parse(mk).toLocaleDateString("en-US",{month:"long"}))} · <span style="color:var(--good)">green</span> = better than last month</div>`;
+  ds.forEach(d=>{const s=ymd(d),we=d.getDay()===0||d.getDay()===6;h+=`<div class="hd${we?" we":""}${s===TODAY?" td":""}">${d.toLocaleDateString("en-US",{weekday:"short"})}<b>${wk?d.toLocaleDateString("en-US",{month:"short",day:"numeric"}):d.getDate()}</b></div>`});
+  for(const dm of sortedDms()){h+=dmCard(dm,mk);const ed=canEdit(dm.id);
+    ds.forEach(d=>{const s=ymd(d),vs=visitsOn(dm.id,s),we=d.getDay()===0||d.getDay()===6,lim=wk?9:3;
+      h+=`<div class="cell${we?" we":""}${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}>${vs.slice(0,lim).map(v=>pin(v,wk)).join("")}${vs.length>lim?`<span class="more">+${vs.length-lim} more</span>`:""}</div>`})}
+  return legend()+`<div class="board">${h}</div></div><p class="note">Click a DM to open their calendar, focuses and site audits.${ME.dmId||ME.admin?" Click an empty spot in "+(ME.admin?"any":"your")+" row to add a visit.":""}</p>`;
 }
-document.getElementById("sub").onclick=subDialog;
-(async()=>{
- try{[REGIONS,CFG]=await Promise.all([getJ("stores.json"),getJ("config.json")])}catch(e){document.getElementById("msg").style.display="block";document.getElementById("msg").textContent="Couldn't load the store list. Refresh the page.";return}
- try{ALERTS=await getJ(alertsURL())}catch(e){}
- restoreSel();navRender();renderAlerts();load();setInterval(()=>load(true),30*60*1000);
- setInterval(async()=>{try{ALERTS=await getJ(alertsURL());renderAlerts()}catch(e){}},30*60*1000);
- if(location.hash==="#alerts")document.getElementById("alerts").scrollIntoView();
-})();
+function dmPage(dm){
+  if(!dm)return`<div class="empty">DM not found.</div>`;
+  const mk=monthKey(S.view==="week"&&S.tab==="cal"?mon(S.cur):S.cur),k=kpi(dm.id,mk),ed=canEdit(dm.id);
+  let h=`<button class="back" data-go=""><span>←</span>All DMs</button><div class="dmh" style="--c:${esc(dm.color)}"><div><h1>${esc(dm.name)}${meTag(dm)}</h1><div class="rg">${esc(dm.region)} · ${esc(storesOf(dm.id).map(s=>s.name).join(", ")||"No stores assigned yet")}</div></div>`;
+  h+=k?`<div class="strip">${k.items.map(it=>`<div class="tile"><span>${it.l}</span><b>${esc(it.v==null?"—":it.f(it.v))}</b>${chip(it)}${it.paceV!=null?`<span class="pace">Pace ${esc(it.f(it.paceV))}</span>`:""}</div>`).join("")}</div>`:`<div class="strip"><div class="tile" style="grid-column:1/-1"><span>No KPIs for this month yet</span></div></div>`;
+  h+=`<div class="focusline"><span>This month's focus:</span> ${esc(dm.month_focus||"—")}</div></div>`;
+  const tb=[["cal","Calendar"],["focus","Focuses"],["audit","Site Audits"]];
+  const addLbl={cal:"+ Visit",focus:"+ Focus",audit:"+ Audit"}[S.tab];
+  h+=`<div class="tabs">${tb.map(([key,l])=>`<button data-tab="${key}" class="${S.tab===key?"on":""}">${l}</button>`).join("")}<span class="sp"></span>${ed?`<button class="ib" data-editdm="${dm.id}">Edit my info</button><button class="btn" data-new="${S.tab}">${addLbl}</button>`:`<span class="note">View only</span>`}</div>`;
+  if(S.tab==="cal")h+=legend()+(S.view==="week"?weekCal(dm,ed):monthCal(dm,ed));
+  if(S.tab==="focus")h+=focusList(dm,ed);
+  if(S.tab==="audit")h+=auditList(dm);
+  return h;
+}
+function monthCal(dm,ed){
+  const a=new Date(S.cur.getFullYear(),S.cur.getMonth(),1),start=mon(a),end=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,0);
+  let h=`<div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="h">${d}</div>`).join("")}`;
+  for(let d=start;d<=end||d.getDay()!==1;d=addD(d,1)){const s=ymd(d),vs=visitsOn(dm.id,s);
+    h+=`<div class="d${d.getMonth()!==a.getMonth()?" out":""}${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}><span class="n">${d.getDate()}</span>${vs.map(v=>pin(v,false)).join("")}</div>`}
+  return h+`</div>`;
+}
+function weekCal(dm,ed){
+  let h=`<div class="cal wk">`;const ds=days();
+  ds.forEach(d=>h+=`<div class="h">${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div>`);
+  ds.forEach(d=>{const s=ymd(d);h+=`<div class="d${s===TODAY?" td":""}${ed?"":" ro"}"${ed?` data-add="${dm.id}|${s}"`:""}><span class="n">${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span>${visitsOn(dm.id,s).map(v=>pin(v,true)).join("")}</div>`});
+  return h+`</div>`;
+}
+function focusList(dm,ed){
+  const fs=DB.focuses.filter(f=>f.dm_id===dm.id).sort((a,b)=>(a.status==="Complete")-(b.status==="Complete")||(a.target_date||"").localeCompare(b.target_date||""));
+  if(!fs.length)return`<div class="empty">No focuses yet.${ed?" Add one with + Focus.":""}</div>`;
+  return`<div class="cards">${fs.map(f=>{const left=f.target_date&&f.status!=="Complete"?Math.round((parse(f.target_date)-parse(TODAY))/864e5):null;
+    return`<div class="card"><h3>${esc(f.title)}</h3><div class="tags"><span class="tag${f.priority==="High"?" hi":""}">${esc(f.priority||"")}</span><span class="tag${f.status==="Complete"?" done":""}">${esc(f.status||"")}</span><span class="tag">${esc(f.area||"")}</span>${f.target_date?`<span class="tag${left!=null&&left<0?" late":""}">Due ${esc(fmtD(f.target_date))}${left!=null?` · ${left<0?Math.abs(left)+"d late":left+"d left"}`:""}</span>`:""}</div>
+    ${[["Why it matters / situation",f.situation],["Action plan",f.action_plan],["Progress updates",f.updates],["Support needed from Taylor",f.support_needed]].filter(x=>x[1]).map(([l,t])=>`<div class="sec"><span>${l}</span><p>${esc(t)}</p></div>`).join("")}
+    ${ed?`<div style="margin-top:12px"><button class="ib" data-focus="${esc(f.id)}">Edit</button></div>`:""}</div>`}).join("")}</div>`;
+}
+const pct=a=>{const v=Object.values(a.scores||{}).filter(x=>x);return v.length?v.reduce((x,y)=>x+y,0)/(v.length*5):null};
+function auditList(dm){
+  const as=DB.audits.filter(a=>a.dm_id===dm.id).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!as.length)return`<div class="empty">No site audits yet.</div>`;
+  return`<table class="stack"><thead><tr><th>Date</th><th>Store</th><th class="num">Score</th><th>Issues found</th><th>Follow-up</th></tr></thead><tbody>${as.map(a=>{const p=pct(a);const late=a.due_date&&a.due_date<TODAY&&a.followup_status!=="Closed";
+    return`<tr class="click" data-audit="${esc(a.id)}"><td>${esc(fmtD(a.date))}</td><td>${esc(a.store)}<br><small style="color:var(--mute)">${esc(a.audit_type||"")}</small></td><td class="num"><span class="score ${p!=null&&p>=.8?"pass":"fail"}">${p==null?"—":Math.round(p*100)+"%"}</span></td><td>${esc(a.issues||"—")}</td><td>${a.followup_status?`${esc(a.followup_status)}${a.due_date?` · due ${esc(fmtD(a.due_date))}`:""}${late?' <b class="fail">late</b>':""}`:"—"}</td></tr>`}).join("")}</tbody></table><p class="note">80%+ = pass. Tap a row to open the full audit.</p>`;
+}
+function kpiPage(){
+  const mk=monthKey(S.cur),tot=kpi("ALL",mk);
+  const frac=tot?tot.frac:1,pm=parse(prevMonthKey(mk)).toLocaleDateString("en-US",{month:"long"});
+  let h=`<h2 style="margin:4px 0">District KPIs: ${esc(parse(mk).toLocaleDateString("en-US",{month:"long",year:"numeric"}))}</h2>`;
+  h+=`<div class="keyline"><span><span class="chip up">▲ green</span> better than ${esc(pm)}</span><span><span class="chip dn">▼ red</span> worse</span><span>Revenue and Free/Comp are compared at month-end pace${tot&&frac<1?` (${Math.round(frac*100)}% of the month in)`:""}.</span><span>$10 Share and Free/Comp: lower is better.</span></div>`;
+  if(tot)h+=`<div class="bar" title="Share of month in the data"><i style="width:${Math.round(frac*100)}%"></i></div><p class="note">Data through ${esc(fmtD(tot.thru))}. Use ‹ › at the top to change month.</p>`;
+  const row=(name,sub,color,k,cls="")=>`<tr class="${cls}"><td><div class="who"><i style="background:${color}"></i><div><b>${esc(name)}</b><br><small style="color:var(--mute)">${esc(sub)}</small></div></div></td>${k?k.items.map(it=>`<td class="num"><span class="v">${esc(it.v==null?"—":it.f(it.v))}</span><br>${chip(it)}${it.paceV!=null?`<span class="pace">pace ${esc(it.f(it.paceV))}</span>`:""}</td>`).join(""):`<td colspan="6" style="color:var(--mute)">No numbers yet</td>`}</tr>`;
+  h+=`<div class="scroll"><table class="sb"><thead><tr><th>District</th>${KDEF.map(d=>`<th class="num">${d.l}</th>`).join("")}</tr></thead><tbody>`;
+  for(const dm of sortedDms())h+=row(dm.name,`${dm.region} · ${storesOf(dm.id).length} stores`,dm.color,kpi(dm.id,mk));
+  h+=row("East Coast total",`${DB.stores.length} stores`,"#15171c",tot,"tot")+`</tbody></table></div>`;
+  if(ME.admin){
+    h+=`<details class="card" style="margin-top:16px"><summary><b>Enter or update numbers</b> <span class="note">(Taylor)</span></summary><p class="note">Raw totals for all of each DM's stores combined. RPC, Cars per Labor Hour and $10 Share calculate. No $ signs or commas needed.</p><form id="kform"><div class="scroll"><table><thead><tr><th>DM</th><th>Data through</th>${KF.map(([,l])=>`<th class="num">${l}</th>`).join("")}</tr></thead><tbody>`;
+    for(const dm of sortedDms()){const r=DB.kpis.find(x=>x.dm_id===dm.id&&x.month===mk)||{};
+      h+=`<tr data-kdm="${dm.id}"><td><b>${esc(dm.name)}</b><br><small style="color:var(--mute)">${esc(dm.region)}</small></td><td><input class="kin" type="date" name="through_date" value="${esc(r.through_date||"")}" style="text-align:left"></td>${KF.map(([f])=>`<td><input class="kin" inputmode="decimal" name="${f}" value="${esc(r[f]??"")}"></td>`).join("")}</tr>`}
+    h+=`</tbody></table></div><div style="display:flex;gap:8px;margin:12px 0;align-items:center"><button class="btn" type="submit">Save KPIs</button><span id="kmsg" class="note"></span></div></form>`;
+    h+=`<details><summary><b>Paste from a spreadsheet</b></summary><p class="note">One line per DM, comma or tab separated: DM name or number, data through (YYYY-MM-DD), ${KF.map(x=>x[1]).join(", ")}. Click Fill table, check it, then Save KPIs.</p><label class="f"><textarea id="kpaste" placeholder="Ron, 2026-12-09, 177043, 11432, 66500, 4527, 14210, 426, 1450, 1390, 2230"></textarea></label><p><button class="ib" id="kfill" type="button">Fill table</button> <span id="kpmsg" class="note"></span></p></details></details>`;
+  }
+  return h;
+}
+function dmsPage(){
+  const opts=sortedDms(),un=DB.stores.filter(s=>!s.dm_id||!dmById(s.dm_id));
+  const districts=[...new Set(un.map(s=>s.district||"Other"))];
+  const stRow=(s,cur)=>`<div class="st"><div><b>${esc(s.name)}</b> <small style="display:inline;color:var(--mute)">${esc(s.code||"")}</small><small>${esc(s.address||"Address not on file")}${s.district?" · "+esc(s.district):""}</small></div>${ME.admin?`<select data-move="${esc(s.id)}" aria-label="Move ${esc(s.name)}"><option value="">Unassigned</option>${opts.map(o=>`<option value="${o.id}"${o.id===cur?" selected":""}>${esc(o.name)}</option>`).join("")}</select>`:""}</div>`;
+  let h=`<h2 style="margin:4px 0">DMs &amp; Stores</h2><p class="note">${DB.stores.length} East Coast stores in ${new Set(DB.stores.map(s=>s.district)).size} districts. ${ME.admin?"Assign a whole district with one dropdown below, or move a single store with its own dropdown.":"Each DM's stores make up their district for KPIs."}</p>`;
+  if(un.length)h+=`<div class="card" style="margin-bottom:14px;border-color:var(--pink)"><h3 style="margin:0 0 4px">Districts waiting for a DM (${un.length} stores)</h3><p class="note" style="margin-top:0">${ME.admin?"Pick the DM for each district. Their stores, KPIs and region update at once.":"Taylor assigns these."}</p>
+  <div class="dgrid">${districts.map(d=>`<div class="dcard" style="--c:var(--pink)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${esc(d)}</h3>${ME.admin?`<select data-assign="${esc(d)}" aria-label="Assign ${esc(d)}"><option value="">Assign to…</option>${opts.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select>`:""}</div>${un.filter(s=>(s.district||"Other")===d).map(s=>stRow(s,null)).join("")}</div>`).join("")}</div></div>`;
+  h+=`<div class="dgrid">${opts.map(dm=>`<div class="dcard" style="--c:${esc(dm.color)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><h3>${esc(dm.name)}${meTag(dm)}</h3><div class="rg">${esc(dm.region)} · ${esc(dm.email||"no email yet")}</div></div>${canEdit(dm.id)?`<button class="ib" data-editdm="${dm.id}">Edit</button>`:""}</div>
+  ${storesOf(dm.id).map(s=>stRow(s,dm.id)).join("")||`<p class="note">No stores assigned yet.</p>`}</div>`).join("")}</div>${ME.admin?`<p style="margin-top:14px"><button class="btn" data-addstore="1">+ Add store</button></p>`:""}`;
+  return h;
+}
+
+/* ---------------- forms ---------------- */
+const F=(name,label,val,type="text",full=false,opts=null)=>{
+  if(opts)return`<label class="f${full?" full":""}">${label}<select name="${name}"><option value=""></option>${(val&&!opts.includes(val)?[val,...opts]:opts).map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+  if(type==="area")return`<label class="f full">${label}<textarea name="${name}">${esc(val||"")}</textarea></label>`;
+  return`<label class="f${full?" full":""}">${label}<input type="${type}" name="${name}" value="${esc(val??"")}"></label>`};
+let onSave=null,onDel=null;
+function modal(title,body,save,remove,readOnly=false){
+  $("#dtitle").textContent=title;$("#dbody").innerHTML=(readOnly?`<div class="ronote full">View only. Only this DM and Taylor can change it.</div>`:"")+body;onSave=save;onDel=remove;
+  if(readOnly)$("#dbody").querySelectorAll("input,select,textarea,.sc button").forEach(e=>e.disabled=true);
+  $("#dfoot").innerHTML=readOnly?`<span class="sp"></span><button class="btn ghost" value="cancel">Close</button>`:`${remove?`<button class="btn danger" type="button" id="ddel">Delete</button>`:""}<span class="sp"></span><button class="btn ghost" value="cancel">Cancel</button><button class="btn" value="save" type="button" id="dsave">Save</button>`;
+  $("#dlg").showModal();
+}
+const formData=()=>Object.fromEntries([...$("#dbody").querySelectorAll("[name]")].map(e=>[e.name,e.value.trim()]));
+const storeOpts=dmId=>storesOf(dmId).map(s=>s.name).concat(["District office","Off-site"]);
+function editVisit(v){
+  const dm=dmById(v.dm_id),ro=!canEdit(v.dm_id);
+  modal(`${v.id?"Visit":"New visit"} · ${dm?dm.name:""}`,
+    `${F("date","Date",v.date,"date")}${F("start_time","Start",v.start_time,"time")}${F("store","Store / location",v.store,"",false,storeOpts(v.dm_id))}${F("visit_type","Visit type",v.visit_type,"",false,TYPES.map(t=>t[0]))}
+    ${F("note","Calendar note (2–4 words, shows on the month view)",v.note,"text",true)}${F("plan","Plan for the visit",v.plan,"area")}${F("outcome","Outcome / notes after",v.outcome,"area")}`,
+    async d=>{if(!d.date)return"Pick a date.";return put("visits",{...v,...d,dm_id:v.dm_id,id:v.id||uid()})},v.id?()=>del("visits",v.id):null,ro);
+}
+function editFocus(f){
+  modal(f.id?"Focus":"New focus",`${F("title","Focus title",f.title,"text",true)}${F("area","Focus area",f.area,"",false,AREAS)}${F("priority","Priority",f.priority,"",false,["High","Medium","Low"])}
+  ${F("status","Status",f.status,"",false,["Not Started","In Progress","On Hold","Complete"])}${F("target_date","Target date",f.target_date,"date")}
+  ${["situation|Why it matters / current situation","action_plan|Action plan (steps, owners)","updates|Progress updates (newest on top, dated)","support_needed|Support needed from Taylor"].map(x=>{const[n,l]=x.split("|");return F(n,l,f[n],"area")}).join("")}`,
+  async d=>{if(!d.title)return"Give it a title.";if(!d.target_date)d.target_date=null;return put("focuses",{...f,...d,id:f.id||uid()})},f.id?()=>del("focuses",f.id):null,!canEdit(f.dm_id));
+}
+function editAudit(a){
+  const sc={...(a.scores||{})},ro=!canEdit(a.dm_id);
+  modal(a.id?"Site audit":"New site audit",`${F("date","Audit date",a.date,"date")}${F("store","Store",a.store,"",false,storeOpts(a.dm_id))}${F("audit_type","Audit type",a.audit_type,"",false,["Full Audit","Spot Check","Follow-Up Audit"])}<div class="f" style="align-self:end;font-weight:700" id="apct"></div>
+  <div class="full"><div style="font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px">Scores (1 = poor, 5 = excellent; tap again to clear)</div><div class="scores">${AUD_AREAS.map(ar=>`<span>${esc(ar)}</span><div class="sc" data-area="${esc(ar)}">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${sc[ar]===n?"on":""}">${n}</button>`).join("")}</div>`).join("")}</div></div>
+  ${["went_well|What went well","issues|Issues found","actions|Corrective actions"].map(x=>{const[n,l]=x.split("|");return F(n,l,a[n],"area")}).join("")}
+  ${F("owner","Action owner",a.owner)}${F("due_date","Due date",a.due_date,"date")}${F("followup_status","Follow-up status",a.followup_status,"",false,["Open","In Progress","Closed"])}`,
+  async d=>{if(!d.date)return"Pick a date.";if(!d.due_date)d.due_date=null;return put("audits",{...a,...d,scores:sc,id:a.id||uid()})},a.id?()=>del("audits",a.id):null,ro);
+  const upd=()=>{const p=pct({scores:sc});$("#apct").innerHTML=p==null?"Score: —":`Score: <span class="${p>=.8?"pass":"fail"}">${Math.round(p*100)}% ${p>=.8?"Pass":"Needs work"}</span>`};upd();
+  if(!ro)$("#dbody").querySelectorAll(".sc button").forEach(b=>b.onclick=()=>{const ar=b.parentElement.dataset.area,n=+b.dataset.n;sc[ar]=sc[ar]===n?null:n;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",sc[ar]===+x.dataset.n));upd()});
+}
+function editDm(dm){
+  const adm=ME.admin;
+  modal(adm?"Edit DM":"Edit my info",`${F("name","Name",dm.name)}${adm?F("region","Region / district",dm.region):""}${adm?F("email","Login email",dm.email,"email"):""}${F("phone","Phone",dm.phone,"tel")}${F("month_focus","This month's focus",dm.month_focus,"text",true)}${F("color","Color",dm.color,"color")}`,
+  async d=>{if(!d.name)return"Name is required.";return put("dms",{...dm,...d})},null);
+}
+function editStore(s){
+  modal(s.id?"Store":"New store",`${F("name","Store name",s.name)}${F("code","Store #",s.code)}${F("district","District",s.district)}${F("state","State",s.state)}${F("address","Address",s.address,"text",true)}<label class="f full">DM<select name="dm_id"><option value="">Unassigned</option>${sortedDms().map(o=>`<option value="${o.id}"${o.id===s.dm_id?" selected":""}>${esc(o.name)}</option>`).join("")}</select></label>`,
+  async d=>{if(!d.name)return"Name is required.";if(!d.dm_id)d.dm_id=null;return put("stores",{...s,...d,id:s.id||uid()})},s.id?()=>del("stores",s.id):null);
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-visit],[data-dm],[data-go],[data-tab],[data-new],[data-focus],[data-audit],[data-editdm],[data-add],[data-addstore]");if(!t)return;
+  if(t.dataset.visit){e.stopPropagation();editVisit(DB.visits.find(v=>v.id===t.dataset.visit));return}
+  if(t.dataset.dm){go("dm-"+t.dataset.dm);return}
+  if(t.dataset.go!==undefined){go(t.dataset.go);return}
+  if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
+  if(t.dataset.focus){editFocus(DB.focuses.find(f=>f.id===t.dataset.focus));return}
+  if(t.dataset.audit){editAudit(DB.audits.find(a=>a.id===t.dataset.audit));return}
+  if(t.dataset.editdm){editDm(dmById(t.dataset.editdm));return}
+  if(t.dataset.addstore){editStore({dm_id:null});return}
+  if(t.dataset.new){const id=S.dm;if(t.dataset.new==="cal")editVisit({dm_id:id,date:TODAY});else if(t.dataset.new==="focus")editFocus({dm_id:id,priority:"Medium",status:"Not Started"});else editAudit({dm_id:id,date:TODAY,audit_type:"Full Audit",scores:{}});return}
+  if(t.dataset.add){const[dm,date]=t.dataset.add.split("|");if(canEdit(dm))editVisit({dm_id:dm,date});}
+});
+document.addEventListener("change",async e=>{const ds=e.target.dataset||{};
+  if(ds.move){const s=DB.stores.find(x=>x.id===ds.move);const err=await put("stores",{...s,dm_id:e.target.value||null});if(err)$("#main").insertAdjacentHTML("afterbegin",`<div class="err">${esc(err)}</div>`);else render();return}
+  if(ds.assign&&e.target.value){const dmId=e.target.value,dm=dmById(dmId);for(const s of DB.stores.filter(x=>(!x.dm_id||!dmById(x.dm_id))&&(x.district||"Other")===ds.assign)){const err=await put("stores",{...s,dm_id:dmId});if(err){$("#main").insertAdjacentHTML("afterbegin",`<div class="err">${esc(err)}</div>`);return}}
+    if(dm&&(!dm.region||/TBD/i.test(dm.region)))await put("dms",{...dm,region:ds.assign});render()}});
+$("#dfoot").addEventListener("click",async e=>{
+  if(e.target.id==="dsave"){const msg=onSave&&await onSave(formData());if(typeof msg==="string"){alertInModal(msg);return}$("#dlg").close();render()}
+  if(e.target.id==="ddel"){if(e.target.dataset.sure){const msg=await onDel();if(typeof msg==="string"){alertInModal(msg);return}$("#dlg").close();render()}else{e.target.dataset.sure=1;e.target.textContent="Tap again to delete"}}
+});
+$("#dform").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="cancel")return;e.preventDefault()});
+function alertInModal(m){let x=$("#dbody .err");if(!x){x=document.createElement("div");x.className="err full";$("#dbody").prepend(x)}x.textContent=m}
+document.addEventListener("submit",async e=>{if(e.target.id!=="kform")return;e.preventDefault();const mk=monthKey(S.cur);let n=0;
+  for(const tr of e.target.querySelectorAll("tr[data-kdm]")){const vals={};tr.querySelectorAll("input").forEach(i=>{const v=i.value.trim().replace(/[$,]/g,"");vals[i.name]=i.name==="through_date"?(v||null):(v===""?null:Number(v))});
+    if(Object.values(vals).every(v=>v===null))continue;
+    if(KF.some(([f])=>vals[f]!==null&&isNaN(vals[f]))){$("#kmsg").textContent="Numbers only, please. Check the highlighted row.";tr.style.outline="2px solid var(--bad)";return}
+    const ex=DB.kpis.find(k=>k.dm_id===tr.dataset.kdm&&k.month===mk);
+    const err=await put("kpis",{...(ex||{}),id:ex?ex.id:uid(),dm_id:tr.dataset.kdm,month:mk,...vals});if(err){$("#kmsg").textContent=err;return}n++}
+  render();const d=document.querySelector("#main details");if(d)d.open=true;const m=$("#kmsg");if(m)m.textContent=`Saved ${n} district${n===1?"":"s"}.`});
+document.addEventListener("click",e=>{if(e.target.id!=="kfill")return;const lines=$("#kpaste").value.split(/\n/).map(l=>l.trim()).filter(Boolean);let ok=0,bad=[];
+  for(const l of lines){const p=l.split(/\t|,/).map(x=>x.trim());const key=p[0].toLowerCase().replace(/^dm\s*/,"");
+    const dm=DB.dms.find(d=>lc(d.name)===lc(p[0])||String(d.slot)===key);if(!dm){bad.push(p[0]);continue}
+    const tr=document.querySelector(`tr[data-kdm="${dm.id}"]`);const ins=tr.querySelectorAll("input");p.slice(1,ins.length+1).forEach((v,i)=>ins[i].value=v);ok++}
+  $("#kpmsg").textContent=`Filled ${ok} row${ok===1?"":"s"}.${bad.length?" Not matched: "+bad.join(", "):""} Now click Save KPIs.`});
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);$("#today").onclick=()=>{S.cur=new Date();render()};
+function step(n){if(S.view==="week"&&S.page==="cal"&&!(S.dm&&S.tab!=="cal"))S.cur=addD(S.cur,7*n);else S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()+n,1);render()}
+$("#seg").onclick=e=>{const b=e.target.closest("button");if(b){S.view=b.dataset.v;render()}};
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;go({cal:"",kpi:"kpis",dms:"dms"}[b.dataset.p])};
+window.addEventListener("hashchange",()=>{readHash();S.tab="cal";render()});
+
+/* ---------------- sign in ---------------- */
+function nameList(){return[...sortedDms().filter(d=>d.email).map(d=>({name:d.name,email:d.email,sub:d.region})),...DB.admins.map(a=>({name:a.name,email:a.email,sub:"East Coast"}))]}
+function loginScreen(names,onLogin,demo){
+  document.querySelector(".top").hidden=true;
+  $("#main").innerHTML=`<form class="login" id="lg"><h1>DM Calendar</h1><p class="note" style="margin:0">Pick your name and enter your password. First time? Use the temporary password you were given.${demo?" Demo: any password works.":""}</p>
+  <label class="f">Your name<select name="who" required><option value="">Choose your name…</option>${names.map(n=>`<option value="${esc(n.name)}">${esc(n.name)}${n.sub?" · "+esc(n.sub):""}</option>`).join("")}</select></label>
+  <label class="f">Password<input name="pw" type="password" autocomplete="current-password" ${demo?"":"required"}></label><div class="err" id="lerr"></div><button class="btn" style="height:44px">Sign in</button></form>`;
+  $("#lg").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const n=f.get("who");if(!n){$("#lerr").textContent="Choose your name.";return}
+    const msg=await onLogin(n,f.get("pw"));if(msg)$("#lerr").textContent=msg};
+}
+function newPasswordScreen(name,onSet){
+  document.querySelector(".top").hidden=true;
+  $("#main").innerHTML=`<form class="login" id="np"><h1>Create your password</h1><p class="note" style="margin:0">Welcome, ${esc(name)}. This is your first sign-in, so replace the temporary password with your own. Use at least 8 characters.</p>
+  <label class="f">New password<input name="p1" type="password" autocomplete="new-password" required></label><label class="f">Type it again<input name="p2" type="password" autocomplete="new-password" required></label><div class="err" id="nperr"></div><button class="btn" style="height:44px">Save password and continue</button></form>`;
+  $("#np").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),a=f.get("p1"),b=f.get("p2");
+    if(a.length<8){$("#nperr").textContent="Use at least 8 characters.";return}if(a!==b){$("#nperr").textContent="The two passwords don't match.";return}
+    const msg=await onSet(a);if(msg)$("#nperr").textContent=msg};
+}
+function accountMenu(liveUser){
+  $("#who").textContent=ME.name+(ME.admin?" (admin)":"");
+  $("#who").onclick=()=>{modal("Account",`<p class="full" style="margin:0">Signed in as <b>${esc(ME.name)}</b>${ME.admin?" · can edit everything":ME.dmId?" · can edit your own calendar, focuses, audits and info":" · view only"}</p>${liveUser?`<label class="f full">New password (8+ characters)<input type="password" name="pw" autocomplete="new-password"></label>`:""}<div class="full"><button class="btn ghost" type="button" id="signout">${liveUser?"Sign out":"Switch user"}</button></div>`,
+    async d=>{if(!liveUser||!d.pw)return;if(d.pw.length<8)return"Use at least 8 characters.";const{error}=await sb.auth.updateUser({password:d.pw,data:{pw_set:true}});if(error)return error.message},null);
+    $("#signout").onclick=async()=>{if(liveUser)await sb.auth.signOut();try{sessionStorage.removeItem("dm-demo-user")}catch(e){}location.reload()}};
+}
+async function boot(){
+  if(!LIVE){$("#demo").hidden=false;await loadAll();
+    let saved=null;try{saved=sessionStorage.getItem("dm-demo-user")}catch(e){}
+    const begin=email=>{setMe(email);document.querySelector(".top").hidden=false;accountMenu(false);readHash();render()};
+    const setList=()=>{try{return JSON.parse(localStorage.getItem("dm-demo-pwset")||"[]")}catch(e){return[]}};
+    const start=email=>{if(setList().includes(email)){begin(email);return}setMe(email);
+      newPasswordScreen(ME.name,async()=>{try{localStorage.setItem("dm-demo-pwset",JSON.stringify([...setList(),email]))}catch(e){}begin(email)})};
+    if(saved){start(saved);return}
+    loginScreen(nameList(),async n=>{const u=nameList().find(x=>x.name===n);try{sessionStorage.setItem("dm-demo-user",u.email)}catch(e){}start(u.email)},true);return}
+  const{data}=await sb.auth.getSession();
+  if(!data.session){
+    const{data:names,error}=await sb.rpc("login_names");
+    loginScreen(error?[]:(names||[]),async(n,pw)=>{const{data:email,error:e1}=await sb.rpc("login_email",{p_name:n});if(e1||!email)return"Couldn't find that name. Ask Ron or Taylor.";
+      const{error:e2}=await sb.auth.signInWithPassword({email,password:pw});if(e2)return"Wrong password. Try again or ask Ron to reset it.";location.reload()},false);
+    if(error)$("#lerr").textContent="Couldn't load names: "+error.message;return}
+  const user=data.session.user;
+  if(!(user.user_metadata&&user.user_metadata.pw_set)){
+    newPasswordScreen(user.email,async pw=>{const{error}=await sb.auth.updateUser({password:pw,data:{pw_set:true}});
+      if(error)return /different/i.test(error.message)?"Pick a password different from the temporary one.":error.message;location.reload()});return}
+  try{await loadAll()}catch(e){$("#main").innerHTML=`<div class="empty">Couldn't load data: ${esc(e.message)}</div>`;return}
+  setMe(user.email);accountMenu(true);readHash();render();
+  window.addEventListener("focus",async()=>{if($("#dlg").open)return;try{await loadAll();setMe(data.session.user.email);render()}catch(e){}});
+}
+boot();
+}
 </script>
 </body>
 </html>
