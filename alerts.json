@@ -1,8 +1,8 @@
 {
- "key": "2026-12-13-today",
- "mode": "today",
- "date": "2026-12-13",
- "generated": "2026-12-13T05:18-05:00",
+ "key": "2026-12-14-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-14",
+ "generated": "2026-12-13T17:03-05:00",
  "groups": [
   {
    "type": "rain",
@@ -16,28 +16,28 @@
       {
        "name": "Jacksonville North & Beaches",
        "index": 0,
-       "start": 12,
+       "start": 6,
        "stores": 6,
        "of": 6
       },
       {
        "name": "Jacksonville South & St Johns",
        "index": 1,
-       "start": 20,
+       "start": 8,
        "stores": 5,
        "of": 5
       },
       {
        "name": "Clay County & Westside",
        "index": 2,
-       "start": 19,
+       "start": 7,
        "stores": 5,
        "of": 5
       },
       {
        "name": "St Augustine & Volusia",
        "index": 3,
-       "start": 19,
+       "start": 11,
        "stores": 4,
        "of": 4
       }
@@ -50,16 +50,43 @@
       {
        "name": "Atlanta",
        "index": 0,
-       "start": 18,
-       "stores": 3,
+       "start": 6,
+       "stores": 6,
        "of": 6
       },
       {
        "name": "Savannah",
        "index": 1,
-       "start": 12,
+       "start": 6,
        "stores": 7,
        "of": 7
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Chester County",
+       "index": 0,
+       "start": 9,
+       "stores": 3,
+       "of": 3
+      },
+      {
+       "name": "Norristown",
+       "index": 1,
+       "start": 10,
+       "stores": 4,
+       "of": 4
+      },
+      {
+       "name": "Scranton",
+       "index": 2,
+       "start": 10,
+       "stores": 2,
+       "of": 2
       }
      ]
     }
