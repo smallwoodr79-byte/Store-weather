@@ -1,8 +1,8 @@
 {
- "key": "2026-12-14-today",
- "mode": "today",
- "date": "2026-12-14",
- "generated": "2026-12-14T05:46-05:00",
+ "key": "2026-12-15-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-15",
+ "generated": "2026-12-14T17:02-05:00",
  "groups": [
   {
    "type": "rain",
@@ -16,21 +16,21 @@
       {
        "name": "Jacksonville North & Beaches",
        "index": 0,
-       "start": 6,
+       "start": 13,
        "stores": 6,
        "of": 6
       },
       {
        "name": "Jacksonville South & St Johns",
        "index": 1,
-       "start": 6,
-       "stores": 5,
+       "start": 13,
+       "stores": 4,
        "of": 5
       },
       {
        "name": "Clay County & Westside",
        "index": 2,
-       "start": 6,
+       "start": 13,
        "stores": 5,
        "of": 5
       },
@@ -40,6 +40,13 @@
        "start": 6,
        "stores": 4,
        "of": 4
+      },
+      {
+       "name": "South Florida",
+       "index": 4,
+       "start": 10,
+       "stores": 3,
+       "of": 3
       }
      ]
     },
@@ -48,16 +55,9 @@
      "name": "Georgia",
      "districts": [
       {
-       "name": "Atlanta",
-       "index": 0,
-       "start": 6,
-       "stores": 6,
-       "of": 6
-      },
-      {
        "name": "Savannah",
        "index": 1,
-       "start": 13,
+       "start": 6,
        "stores": 7,
        "of": 7
       }
@@ -70,21 +70,21 @@
       {
        "name": "Chester County",
        "index": 0,
-       "start": 11,
+       "start": 7,
        "stores": 3,
        "of": 3
       },
       {
        "name": "Norristown",
        "index": 1,
-       "start": 12,
+       "start": 8,
        "stores": 4,
        "of": 4
       },
       {
        "name": "Scranton",
        "index": 2,
-       "start": 7,
+       "start": 9,
        "stores": 2,
        "of": 2
       }
