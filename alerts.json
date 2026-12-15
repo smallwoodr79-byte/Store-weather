@@ -1,8 +1,8 @@
 {
- "key": "2026-12-15-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-15-today",
+ "mode": "today",
  "date": "2026-12-15",
- "generated": "2026-12-14T17:02-05:00",
+ "generated": "2026-12-15T05:34-05:00",
  "groups": [
   {
    "type": "rain",
@@ -17,21 +17,14 @@
        "name": "Jacksonville North & Beaches",
        "index": 0,
        "start": 13,
-       "stores": 6,
+       "stores": 2,
        "of": 6
       },
       {
        "name": "Jacksonville South & St Johns",
        "index": 1,
-       "start": 13,
+       "start": 6,
        "stores": 4,
-       "of": 5
-      },
-      {
-       "name": "Clay County & Westside",
-       "index": 2,
-       "start": 13,
-       "stores": 5,
        "of": 5
       },
       {
@@ -44,7 +37,7 @@
       {
        "name": "South Florida",
        "index": 4,
-       "start": 10,
+       "start": 9,
        "stores": 3,
        "of": 3
       }
@@ -57,8 +50,8 @@
       {
        "name": "Savannah",
        "index": 1,
-       "start": 6,
-       "stores": 7,
+       "start": 13,
+       "stores": 6,
        "of": 7
       }
      ]
@@ -70,7 +63,7 @@
       {
        "name": "Chester County",
        "index": 0,
-       "start": 7,
+       "start": 8,
        "stores": 3,
        "of": 3
       },
@@ -84,7 +77,7 @@
       {
        "name": "Scranton",
        "index": 2,
-       "start": 9,
+       "start": 10,
        "stores": 2,
        "of": 2
       }
