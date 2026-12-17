@@ -1,24 +1,37 @@
 {
- "key": "2026-12-16-today",
+ "key": "2026-12-17-today",
  "mode": "today",
- "date": "2026-12-16",
- "generated": "2026-12-16T05:39-05:00",
+ "date": "2026-12-17",
+ "generated": "2026-12-17T05:33-05:00",
  "groups": [
   {
-   "type": "ice",
-   "icon": "🧊",
-   "label": "Wintry mix",
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
    "states": [
     {
-     "state": "PA",
-     "name": "Pennsylvania",
+     "state": "FL",
+     "name": "Florida",
      "districts": [
       {
-       "name": "Norristown",
-       "index": 1,
-       "start": 10,
+       "name": "South Florida",
+       "index": 4,
+       "start": 6,
+       "stores": 3,
+       "of": 3
+      }
+     ]
+    },
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "start": 9,
        "stores": 2,
-       "of": 4
+       "of": 6
       }
      ]
     }
