@@ -1,29 +1,8 @@
 {
- "key": "2026-12-18-today",
- "mode": "today",
- "date": "2026-12-18",
- "generated": "2026-12-18T05:34-05:00",
- "groups": [
-  {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
-   "states": [
-    {
-     "state": "FL",
-     "name": "Florida",
-     "districts": [
-      {
-       "name": "South Florida",
-       "index": 4,
-       "start": 6,
-       "stores": 3,
-       "of": 3
-      }
-     ]
-    }
-   ]
-  }
- ],
+ "key": "2026-12-19-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-19",
+ "generated": "2026-12-18T17:32-05:00",
+ "groups": [],
  "failed": []
 }
