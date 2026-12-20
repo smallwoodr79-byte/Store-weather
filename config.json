@@ -3,5 +3,7 @@
  "ntfy_server": "https://ntfy.sh",
  "business_start": 6,
  "business_end": 21,
- "threshold": 50
+ "threshold": 50,
+ "freeze_temp": 28,
+ "freeze_until": 10
 }
