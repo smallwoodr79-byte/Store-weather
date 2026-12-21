@@ -1,8 +1,8 @@
 {
- "key": "2026-12-21-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-21-today",
+ "mode": "today",
  "date": "2026-12-21",
- "generated": "2026-12-20T17:43-05:00",
+ "generated": "2026-12-21T05:43-05:00",
  "groups": [
   {
    "type": "freeze",
@@ -21,19 +21,19 @@
        "stores": 3,
        "of": 3,
        "nws": [],
-       "low": 25,
+       "low": 26,
        "at": "2026-12-22T06:00",
        "start": 6
       },
       {
        "name": "Norristown",
        "index": 1,
-       "stores": 3,
+       "stores": 4,
        "of": 4,
        "nws": [],
        "low": 26,
-       "at": "2026-12-22T06:00",
-       "start": 6
+       "at": "2026-12-22T07:00",
+       "start": 7
       },
       {
        "name": "Scranton",
@@ -41,7 +41,7 @@
        "stores": 2,
        "of": 2,
        "nws": [],
-       "low": 24,
+       "low": 23,
        "at": "2026-12-22T06:00",
        "start": 6
       }
