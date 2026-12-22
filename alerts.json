@@ -1,29 +1,78 @@
 {
- "key": "2026-12-22-today",
- "mode": "today",
- "date": "2026-12-22",
- "generated": "2026-12-22T05:38-05:00",
+ "key": "2026-12-23-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-23",
+ "generated": "2026-12-22T17:38-05:00",
  "groups": [
   {
-   "type": "freeze",
-   "icon": "🥶",
-   "label": "Freeze risk",
-   "temp": 28,
-   "until": "2026-12-23T10:00-05:00",
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
    "states": [
+    {
+     "state": "FL",
+     "name": "Florida",
+     "districts": [
+      {
+       "name": "Jacksonville North & Beaches",
+       "index": 0,
+       "start": 7,
+       "stores": 6,
+       "of": 6
+      },
+      {
+       "name": "Jacksonville South & St Johns",
+       "index": 1,
+       "start": 7,
+       "stores": 5,
+       "of": 5
+      },
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "start": 7,
+       "stores": 4,
+       "of": 5
+      }
+     ]
+    },
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "start": 6,
+       "stores": 6,
+       "of": 6
+      },
+      {
+       "name": "Savannah",
+       "index": 1,
+       "start": 6,
+       "stores": 7,
+       "of": 7
+      }
+     ]
+    },
     {
      "state": "PA",
      "name": "Pennsylvania",
      "districts": [
       {
+       "name": "Chester County",
+       "index": 0,
+       "start": 16,
+       "stores": 3,
+       "of": 3
+      },
+      {
        "name": "Scranton",
        "index": 2,
+       "start": 15,
        "stores": 2,
-       "of": 2,
-       "nws": [],
-       "low": 26,
-       "at": "2026-12-22T06:00",
-       "start": 6
+       "of": 2
       }
      ]
     }
