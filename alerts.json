@@ -1,9 +1,80 @@
 {
- "key": "2026-12-23-today",
- "mode": "today",
- "date": "2026-12-23",
- "generated": "2026-12-23T05:39-05:00",
+ "key": "2026-12-24-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-24",
+ "generated": "2026-12-23T17:38-05:00",
  "groups": [
+  {
+   "type": "freeze",
+   "icon": "🥶",
+   "label": "Freeze risk",
+   "temp": 28,
+   "until": "2026-12-25T10:00-05:00",
+   "states": [
+    {
+     "state": "FL",
+     "name": "Florida",
+     "districts": [
+      {
+       "name": "Jacksonville North & Beaches",
+       "index": 0,
+       "stores": 1,
+       "of": 6,
+       "nws": [
+        "Freeze Watch"
+       ],
+       "low": 35,
+       "at": "2026-12-25T07:00",
+       "start": 7
+      },
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "stores": 3,
+       "of": 5,
+       "nws": [
+        "Freeze Watch"
+       ],
+       "low": 34,
+       "at": "2026-12-25T07:00",
+       "start": 7
+      }
+     ]
+    },
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "stores": 6,
+       "of": 6,
+       "nws": [],
+       "low": 23,
+       "at": "2026-12-25T06:00",
+       "start": 6
+      }
+     ]
+    },
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Scranton",
+       "index": 2,
+       "stores": 1,
+       "of": 2,
+       "nws": [],
+       "low": 28,
+       "at": "2026-12-25T08:00",
+       "start": 8
+      }
+     ]
+    }
+   ]
+  },
   {
    "type": "rain",
    "icon": "🌧",
@@ -16,30 +87,37 @@
       {
        "name": "Jacksonville North & Beaches",
        "index": 0,
-       "start": 13,
+       "start": 6,
        "stores": 6,
        "of": 6
       },
       {
        "name": "Jacksonville South & St Johns",
        "index": 1,
-       "start": 17,
+       "start": 7,
        "stores": 5,
        "of": 5
       },
       {
        "name": "Clay County & Westside",
        "index": 2,
-       "start": 17,
+       "start": 6,
        "stores": 5,
        "of": 5
       },
       {
        "name": "St Augustine & Volusia",
        "index": 3,
-       "start": 18,
-       "stores": 2,
+       "start": 7,
+       "stores": 4,
        "of": 4
+      },
+      {
+       "name": "South Florida",
+       "index": 4,
+       "start": 19,
+       "stores": 3,
+       "of": 3
       }
      ]
     },
@@ -47,13 +125,6 @@
      "state": "GA",
      "name": "Georgia",
      "districts": [
-      {
-       "name": "Atlanta",
-       "index": 0,
-       "start": 6,
-       "stores": 6,
-       "of": 6
-      },
       {
        "name": "Savannah",
        "index": 1,
@@ -70,21 +141,21 @@
       {
        "name": "Chester County",
        "index": 0,
-       "start": 15,
+       "start": 6,
        "stores": 3,
        "of": 3
       },
       {
        "name": "Norristown",
        "index": 1,
-       "start": 18,
-       "stores": 3,
+       "start": 6,
+       "stores": 4,
        "of": 4
       },
       {
        "name": "Scranton",
        "index": 2,
-       "start": 17,
+       "start": 6,
        "stores": 2,
        "of": 2
       }
