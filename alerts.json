@@ -1,15 +1,15 @@
 {
- "key": "2026-12-24-today",
- "mode": "today",
- "date": "2026-12-24",
- "generated": "2026-12-24T05:44-05:00",
+ "key": "2026-12-25-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-25",
+ "generated": "2026-12-24T17:42-05:00",
  "groups": [
   {
    "type": "freeze",
    "icon": "🥶",
    "label": "Freeze risk",
    "temp": 28,
-   "until": "2026-12-25T10:00-05:00",
+   "until": "2026-12-26T10:00-05:00",
    "states": [
     {
      "state": "FL",
@@ -23,9 +23,9 @@
        "nws": [
         "Freeze Watch"
        ],
-       "low": 36,
-       "at": "2026-12-25T08:00",
-       "start": 8
+       "low": 34,
+       "at": "2026-12-26T03:00",
+       "start": 3
       },
       {
        "name": "Clay County & Westside",
@@ -35,9 +35,9 @@
        "nws": [
         "Freeze Watch"
        ],
-       "low": 36,
-       "at": "2026-12-25T07:00",
-       "start": 7
+       "low": 32,
+       "at": "2026-12-26T03:00",
+       "start": 3
       }
      ]
     },
@@ -51,86 +51,19 @@
        "stores": 6,
        "of": 6,
        "nws": [],
-       "low": 22,
-       "at": "2026-12-25T08:00",
-       "start": 8
-      }
-     ]
-    },
-    {
-     "state": "PA",
-     "name": "Pennsylvania",
-     "districts": [
-      {
-       "name": "Scranton",
-       "index": 2,
-       "stores": 2,
-       "of": 2,
-       "nws": [],
-       "low": 27,
-       "at": "2026-12-25T08:00",
-       "start": 8
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
-   "states": [
-    {
-     "state": "FL",
-     "name": "Florida",
-     "districts": [
-      {
-       "name": "Jacksonville North & Beaches",
-       "index": 0,
-       "start": 6,
-       "stores": 6,
-       "of": 6
+       "low": 23,
+       "at": "2026-12-26T04:00",
+       "start": 4
       },
-      {
-       "name": "Jacksonville South & St Johns",
-       "index": 1,
-       "start": 6,
-       "stores": 5,
-       "of": 5
-      },
-      {
-       "name": "Clay County & Westside",
-       "index": 2,
-       "start": 6,
-       "stores": 5,
-       "of": 5
-      },
-      {
-       "name": "St Augustine & Volusia",
-       "index": 3,
-       "start": 6,
-       "stores": 4,
-       "of": 4
-      },
-      {
-       "name": "South Florida",
-       "index": 4,
-       "start": 19,
-       "stores": 1,
-       "of": 3
-      }
-     ]
-    },
-    {
-     "state": "GA",
-     "name": "Georgia",
-     "districts": [
       {
        "name": "Savannah",
        "index": 1,
-       "start": 6,
-       "stores": 7,
-       "of": 7
+       "stores": 5,
+       "of": 7,
+       "nws": [],
+       "low": 25,
+       "at": "2026-12-26T07:00",
+       "start": 7
       }
      ]
     },
@@ -141,23 +74,52 @@
       {
        "name": "Chester County",
        "index": 0,
-       "start": 6,
        "stores": 3,
-       "of": 3
+       "of": 3,
+       "nws": [],
+       "low": 25,
+       "at": "2026-12-26T06:00",
+       "start": 6
       },
       {
        "name": "Norristown",
        "index": 1,
-       "start": 6,
        "stores": 4,
-       "of": 4
+       "of": 4,
+       "nws": [],
+       "low": 25,
+       "at": "2026-12-26T06:00",
+       "start": 6
       },
       {
        "name": "Scranton",
        "index": 2,
-       "start": 6,
        "stores": 2,
-       "of": 2
+       "of": 2,
+       "nws": [],
+       "low": 25,
+       "at": "2026-12-26T02:00",
+       "start": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "snow",
+   "icon": "❄️",
+   "label": "Snow",
+   "states": [
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Norristown",
+       "index": 1,
+       "start": 6,
+       "stores": 1,
+       "of": 4
       }
      ]
     }
