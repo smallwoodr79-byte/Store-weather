@@ -1,8 +1,8 @@
 {
- "key": "2026-12-25-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-25-today",
+ "mode": "today",
  "date": "2026-12-25",
- "generated": "2026-12-24T17:42-05:00",
+ "generated": "2026-12-25T05:36-05:00",
  "groups": [
   {
    "type": "freeze",
@@ -23,9 +23,9 @@
        "nws": [
         "Freeze Watch"
        ],
-       "low": 34,
-       "at": "2026-12-26T03:00",
-       "start": 3
+       "low": 32,
+       "at": "2026-12-26T02:00",
+       "start": 2
       },
       {
        "name": "Clay County & Westside",
@@ -35,9 +35,9 @@
        "nws": [
         "Freeze Watch"
        ],
-       "low": 32,
-       "at": "2026-12-26T03:00",
-       "start": 3
+       "low": 31,
+       "at": "2026-12-26T02:00",
+       "start": 2
       }
      ]
     },
@@ -51,9 +51,9 @@
        "stores": 6,
        "of": 6,
        "nws": [],
-       "low": 23,
-       "at": "2026-12-26T04:00",
-       "start": 4
+       "low": 21,
+       "at": "2026-12-25T08:00",
+       "start": 8
       },
       {
        "name": "Savannah",
@@ -98,17 +98,17 @@
        "of": 2,
        "nws": [],
        "low": 25,
-       "at": "2026-12-26T02:00",
-       "start": 2
+       "at": "2026-12-25T08:00",
+       "start": 8
       }
      ]
     }
    ]
   },
   {
-   "type": "snow",
-   "icon": "❄️",
-   "label": "Snow",
+   "type": "ice",
+   "icon": "🧊",
+   "label": "Wintry mix",
    "states": [
     {
      "state": "PA",
