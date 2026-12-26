@@ -1,15 +1,38 @@
 {
- "key": "2026-12-26-today",
- "mode": "today",
- "date": "2026-12-26",
- "generated": "2026-12-26T05:25-05:00",
+ "key": "2026-12-27-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-27",
+ "generated": "2026-12-26T17:32-05:00",
  "groups": [
   {
    "type": "freeze",
    "icon": "🥶",
    "label": "Freeze risk",
    "temp": 28,
-   "until": "2026-12-27T10:00-05:00",
+   "until": "2026-12-28T10:00-05:00",
+   "states": [
+    {
+     "state": "PA",
+     "name": "Pennsylvania",
+     "districts": [
+      {
+       "name": "Chester County",
+       "index": 0,
+       "stores": 1,
+       "of": 3,
+       "nws": [],
+       "low": 28,
+       "at": "2026-12-27T05:00",
+       "start": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rain",
+   "icon": "🌧",
+   "label": "Rain",
    "states": [
     {
      "state": "FL",
@@ -18,26 +41,16 @@
       {
        "name": "Jacksonville North & Beaches",
        "index": 0,
-       "stores": 2,
-       "of": 6,
-       "nws": [
-        "Freeze Warning"
-       ],
-       "low": 32,
-       "at": "2026-12-26T06:00",
-       "start": 6
+       "start": 15,
+       "stores": 5,
+       "of": 6
       },
       {
        "name": "Clay County & Westside",
        "index": 2,
+       "start": 16,
        "stores": 3,
-       "of": 5,
-       "nws": [
-        "Freeze Warning"
-       ],
-       "low": 31,
-       "at": "2026-12-26T06:00",
-       "start": 6
+       "of": 5
       }
      ]
     },
@@ -48,58 +61,36 @@
       {
        "name": "Atlanta",
        "index": 0,
+       "start": 7,
        "stores": 6,
-       "of": 6,
-       "nws": [],
-       "low": 23,
-       "at": "2026-12-26T06:00",
-       "start": 6
+       "of": 6
       },
       {
        "name": "Savannah",
        "index": 1,
-       "stores": 4,
-       "of": 7,
-       "nws": [],
-       "low": 25,
-       "at": "2026-12-26T07:00",
-       "start": 7
+       "start": 15,
+       "stores": 7,
+       "of": 7
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "type": "ice",
+   "icon": "🧊",
+   "label": "Wintry mix",
+   "states": [
     {
-     "state": "PA",
-     "name": "Pennsylvania",
+     "state": "GA",
+     "name": "Georgia",
      "districts": [
       {
-       "name": "Chester County",
+       "name": "Atlanta",
        "index": 0,
-       "stores": 2,
-       "of": 3,
-       "nws": [],
-       "low": 28,
-       "at": "2026-12-26T06:00",
-       "start": 6
-      },
-      {
-       "name": "Norristown",
-       "index": 1,
+       "start": 10,
        "stores": 1,
-       "of": 4,
-       "nws": [],
-       "low": 28,
-       "at": "2026-12-26T06:00",
-       "start": 6
-      },
-      {
-       "name": "Scranton",
-       "index": 2,
-       "stores": 2,
-       "of": 2,
-       "nws": [],
-       "low": 27,
-       "at": "2026-12-26T06:00",
-       "start": 6
+       "of": 6
       }
      ]
     }
