@@ -1,8 +1,8 @@
 {
- "key": "2026-12-26-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-26-today",
+ "mode": "today",
  "date": "2026-12-26",
- "generated": "2026-12-25T17:38-05:00",
+ "generated": "2026-12-26T05:25-05:00",
  "groups": [
   {
    "type": "freeze",
@@ -18,14 +18,14 @@
       {
        "name": "Jacksonville North & Beaches",
        "index": 0,
-       "stores": 1,
+       "stores": 2,
        "of": 6,
        "nws": [
         "Freeze Warning"
        ],
-       "low": 31,
-       "at": "2026-12-26T01:00",
-       "start": 1
+       "low": 32,
+       "at": "2026-12-26T06:00",
+       "start": 6
       },
       {
        "name": "Clay County & Westside",
@@ -35,9 +35,9 @@
        "nws": [
         "Freeze Warning"
        ],
-       "low": 29,
-       "at": "2026-12-26T01:00",
-       "start": 1
+       "low": 31,
+       "at": "2026-12-26T06:00",
+       "start": 6
       }
      ]
     },
@@ -58,10 +58,10 @@
       {
        "name": "Savannah",
        "index": 1,
-       "stores": 5,
+       "stores": 4,
        "of": 7,
        "nws": [],
-       "low": 26,
+       "low": 25,
        "at": "2026-12-26T07:00",
        "start": 7
       }
@@ -74,7 +74,7 @@
       {
        "name": "Chester County",
        "index": 0,
-       "stores": 1,
+       "stores": 2,
        "of": 3,
        "nws": [],
        "low": 28,
@@ -97,9 +97,9 @@
        "stores": 2,
        "of": 2,
        "nws": [],
-       "low": 26,
-       "at": "2026-12-26T02:00",
-       "start": 2
+       "low": 27,
+       "at": "2026-12-26T06:00",
+       "start": 6
       }
      ]
     }
