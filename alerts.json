@@ -1,34 +1,9 @@
 {
- "key": "2026-12-27-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-27-today",
+ "mode": "today",
  "date": "2026-12-27",
- "generated": "2026-12-26T17:32-05:00",
+ "generated": "2026-12-27T05:25-05:00",
  "groups": [
-  {
-   "type": "freeze",
-   "icon": "🥶",
-   "label": "Freeze risk",
-   "temp": 28,
-   "until": "2026-12-28T10:00-05:00",
-   "states": [
-    {
-     "state": "PA",
-     "name": "Pennsylvania",
-     "districts": [
-      {
-       "name": "Chester County",
-       "index": 0,
-       "stores": 1,
-       "of": 3,
-       "nws": [],
-       "low": 28,
-       "at": "2026-12-27T05:00",
-       "start": 5
-      }
-     ]
-    }
-   ]
-  },
   {
    "type": "rain",
    "icon": "🌧",
@@ -42,15 +17,29 @@
        "name": "Jacksonville North & Beaches",
        "index": 0,
        "start": 15,
-       "stores": 5,
+       "stores": 6,
        "of": 6
+      },
+      {
+       "name": "Jacksonville South & St Johns",
+       "index": 1,
+       "start": 16,
+       "stores": 5,
+       "of": 5
       },
       {
        "name": "Clay County & Westside",
        "index": 2,
        "start": 16,
-       "stores": 3,
+       "stores": 5,
        "of": 5
+      },
+      {
+       "name": "St Augustine & Volusia",
+       "index": 3,
+       "start": 17,
+       "stores": 2,
+       "of": 4
       }
      ]
     },
@@ -88,7 +77,7 @@
       {
        "name": "Atlanta",
        "index": 0,
-       "start": 10,
+       "start": 8,
        "stores": 1,
        "of": 6
       }
