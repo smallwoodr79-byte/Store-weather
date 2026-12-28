@@ -1,38 +1,45 @@
 {
- "key": "2026-12-28-today",
- "mode": "today",
- "date": "2026-12-28",
- "generated": "2026-12-28T05:44-05:00",
+ "key": "2026-12-29-tomorrow",
+ "mode": "tomorrow",
+ "date": "2026-12-29",
+ "generated": "2026-12-28T17:42-05:00",
  "groups": [
   {
-   "type": "rain",
-   "icon": "🌧",
-   "label": "Rain",
+   "type": "freeze",
+   "icon": "🥶",
+   "label": "Freeze risk",
+   "temp": 28,
+   "until": "2026-12-30T10:00-05:00",
    "states": [
+    {
+     "state": "GA",
+     "name": "Georgia",
+     "districts": [
+      {
+       "name": "Atlanta",
+       "index": 0,
+       "stores": 3,
+       "of": 6,
+       "nws": [],
+       "low": 26,
+       "at": "2026-12-30T06:00",
+       "start": 6
+      }
+     ]
+    },
     {
      "state": "PA",
      "name": "Pennsylvania",
      "districts": [
       {
-       "name": "Chester County",
-       "index": 0,
-       "start": 6,
-       "stores": 3,
-       "of": 3
-      },
-      {
-       "name": "Norristown",
-       "index": 1,
-       "start": 6,
-       "stores": 4,
-       "of": 4
-      },
-      {
        "name": "Scranton",
        "index": 2,
-       "start": 6,
-       "stores": 2,
-       "of": 2
+       "stores": 1,
+       "of": 2,
+       "nws": [],
+       "low": 28,
+       "at": "2026-12-30T08:00",
+       "start": 8
       }
      ]
     }
