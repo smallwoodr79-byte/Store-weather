@@ -1,8 +1,8 @@
 {
- "key": "2026-12-29-tomorrow",
- "mode": "tomorrow",
+ "key": "2026-12-29-today",
+ "mode": "today",
  "date": "2026-12-29",
- "generated": "2026-12-28T17:42-05:00",
+ "generated": "2026-12-29T05:42-05:00",
  "groups": [
   {
    "type": "freeze",
@@ -11,6 +11,24 @@
    "temp": 28,
    "until": "2026-12-30T10:00-05:00",
    "states": [
+    {
+     "state": "FL",
+     "name": "Florida",
+     "districts": [
+      {
+       "name": "Clay County & Westside",
+       "index": 2,
+       "stores": 3,
+       "of": 5,
+       "nws": [
+        "Freeze Watch"
+       ],
+       "low": 34,
+       "at": "2026-12-30T04:00",
+       "start": 4
+      }
+     ]
+    },
     {
      "state": "GA",
      "name": "Georgia",
@@ -22,8 +40,8 @@
        "of": 6,
        "nws": [],
        "low": 26,
-       "at": "2026-12-30T06:00",
-       "start": 6
+       "at": "2026-12-30T05:00",
+       "start": 5
       }
      ]
     },
@@ -34,7 +52,7 @@
       {
        "name": "Scranton",
        "index": 2,
-       "stores": 1,
+       "stores": 2,
        "of": 2,
        "nws": [],
        "low": 28,
